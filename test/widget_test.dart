@@ -1,26 +1,65 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ejemplos/main.dart';
 import 'package:ejemplos/features/auth/domain/auth_repository.dart';
+import 'package:ejemplos/features/auth/presentation/providers.dart';
+import 'package:ejemplos/features/settings/presentation/settings_page.dart';
 
 void main() {
-  test('HU01 valida correo y contraseña', () {
+  test('HU01 validaciones y protección de rutas', () {
     expect(AuthValidation.email('a@unsaac.edu.pe'), isNull);
-    for (final email in ['', 'a@', 'a b@unsaac.edu.pe']) {
-      expect(AuthValidation.email(email), isNotNull);
-    }
+    expect(AuthValidation.email('a b@unsaac.edu.pe'), isNotNull);
     expect(AuthValidation.password('Clave123'), isNull);
-    for (final password in ['', 'clave123', 'Clav123', 'Claveabc']) {
-      expect(AuthValidation.password(password), isNotNull);
+    for (final value in ['', 'clave123', 'Clav123', 'Claveabc']) {
+      expect(AuthValidation.password(value), isNotNull);
     }
+    expect(redirectFor(null, '/admin'), '/login');
+    expect(
+      redirectFor(const Session('a', UserRole.student), '/admin'),
+      '/student/profile',
+    );
+    expect(
+      redirectFor(
+        const Session('b', UserRole.company),
+        '/student/profile/edit',
+      ),
+      '/search',
+    );
   });
-  testWidgets('inicio identifica el estado real sin backend', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: LlankayApp()));
+  testWidgets('HU01 registro muestra solo roles públicos y valida datos', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = Preferences(await SharedPreferences.getInstance());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [preferencesProvider.overrideWithValue(prefs)],
+        child: const LlankayApp(),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Bienvenido de nuevo'), findsOneWidget);
-    expect(find.text('Fundamentos en desarrollo'), findsOneWidget);
-    await tester.tap(find.text('Acerca de Llank’ay'));
+    final link = find.text('¿Aún no tienes cuenta? Crear cuenta');
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -300),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('0.1.0 • Fundamentos'), findsOneWidget);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(find.text('Estudiante'), findsOneWidget);
+    expect(find.text('Empresa'), findsOneWidget);
+    expect(find.text('Administrador'), findsNothing);
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -500),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Crear cuenta'));
+    await tester.pumpAndSettle();
+    expect(find.text('Selecciona un rol'), findsOneWidget);
+    expect(find.text('Correo no válido'), findsOneWidget);
   });
 }

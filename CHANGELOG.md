@@ -1,9 +1,14 @@
 ﻿# Changelog
 
-## 0.1.0 — Fundamentos (2026-12-26)
-- Inspección del PDF, prototipos y módulos locales existentes.
-- Arranque con Riverpod/go_router, inicialización Hive y configuración Firebase explícita.
-- Tema burdeos, contrato AuthRepository y validación de credenciales.
-- Conservación del punto de entrada local original y documentación de transición.
-- Sustitución del test de contador por pruebas pertinentes.
-- Pendiente: HU01 completa, HU02–HU10, integración Firebase, reglas y APK firmado.
+## Incremento local HU01–HU10 — 2026-12-26
+- Registro/login/reset con Firebase, roles públicos inmutables y administrador por claim.
+- Portafolio con contactos privados, proyectos con categorías e investigación, foto con recorte/compresión y permisos.
+- Catálogo, filtros, contacto, reportes, favoritos con deshacer y panel de moderación auditado.
+- Caché/cola Hive por usuario, lectura offline y reintentos.
+- Preferencias de accesibilidad/tema, glosario quechua inicial, cliente FCM y disparadores Functions.
+- Reglas Firestore/Storage y pruebas locales de unidades/widgets/emuladores.
+- Compilaciones web y APK debug verificadas; sin subida GitHub, despliegue Firebase ni release firmado.
+
+## 0.1.0 — Fundamentos
+- Inspección del PDF/prototipos y conservación del código SQLite anterior.
+- Riverpod/go_router, tema burdeos, dependencias Firebase/Hive y documentación de transición.

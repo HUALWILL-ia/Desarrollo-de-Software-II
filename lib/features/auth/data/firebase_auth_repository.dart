@@ -1,8 +1,13 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+
+import '../../../core/config/backend.dart';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../domain/auth_repository.dart';
 
-/// Roles are signed custom claims, never a public Firestore role field.
+/// Admin comes only from signed claims; public roles are immutable user records.
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository(this.auth);
   final FirebaseAuth auth;
@@ -11,10 +16,18 @@ class FirebaseAuthRepository implements AuthRepository {
       auth.idTokenChanges().asyncMap((user) async {
         if (user == null) return null;
         final token = await user.getIdTokenResult();
-        final role = switch (token.claims?['role']) {
-          'admin' => UserRole.admin,
+        if (token.claims?['role'] == 'admin') {
+          return Session(user.uid, UserRole.admin);
+        }
+        final account = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .get();
+        if (!account.exists) return null;
+        final role = switch (account.data()?['role']) {
           'company' => UserRole.company,
-          _ => UserRole.student,
+          'student' => UserRole.student,
+          _ => throw StateError('Cuenta sin rol v?lido'),
         };
         return Session(user.uid, role);
       });
@@ -33,16 +46,48 @@ class FirebaseAuthRepository implements AuthRepository {
     String password,
     UserRole role,
   ) async {
-    // A trusted backend must provision company/student claims atomically.
-    // Block registration until that callable is deployed; do not misassign roles.
-    throw StateError(
-      'Registro pendiente de configurar el servicio seguro de roles.',
+    if (role == UserRole.admin) throw StateError('Rol no permitido');
+    if (AuthValidation.email(email) != null ||
+        AuthValidation.password(password) != null ||
+        name.trim().isEmpty) {
+      throw ArgumentError('Datos de registro no válidos');
+    }
+    final credential = await auth.createUserWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
     );
+    try {
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(credential.user!.uid)
+          .set({
+            'name': name.trim(),
+            'role': role.name,
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+      await credential.user!.updateDisplayName(name.trim());
+      await credential.user!.getIdToken(true);
+    } catch (_) {
+      // No account left with an unintended role if provisioning fails.
+      await credential.user!.delete();
+      rethrow;
+    }
   }
 
   @override
   Future<void> resetPassword(String email) =>
       auth.sendPasswordResetEmail(email: email.trim());
   @override
-  Future<void> signOut() => auth.signOut();
+  Future<void> signOut() async {
+    if (!Backend.emulators) {
+      try {
+        await FirebaseMessaging.instance.unregister().timeout(
+          const Duration(seconds: 3),
+        );
+      } catch (_) {
+        /* Auth logout must still succeed when FCM is unavailable. */
+      }
+    }
+    await auth.signOut();
+  }
 }

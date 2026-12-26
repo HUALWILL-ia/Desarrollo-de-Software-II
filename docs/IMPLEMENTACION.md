@@ -1,37 +1,61 @@
-﻿# Implementación y revisión
+# Implementación local HU01–HU10
 
-## Diagnóstico
-Base original: commit 686c396. No era solamente estática: usa SQLite para proyectos/certificaciones, SharedPreferences para perfil, image_picker para foto y formularios existentes. No tenía Firebase, Riverpod, go_router ni Hive; el test era el contador de plantilla. No había develop remoto ni otras ramas de funcionalidades al clonar. Flutter/Dart están instalados.
+## Referencias y conservación
+Se revisó el PDF original (incluido en esta carpeta) y las diez capturas suministradas. Base: 686c396. La implementación original no era solo estática: tenía SQLite, proyectos, certificaciones, perfil y cámara. Se preservó como entrada legacy, sin migrar automáticamente sus ejemplos a usuarios Firebase.
 
-## Decisiones
-- Conservar el arranque local como legacy_app.dart sin conectarlo con cuentas Firebase: sus datos son globales al dispositivo y no tienen UID.
-- Mantener el nombre interno de paquete ejemplos para no romper imports/plataformas durante los fundamentos.
-- Usar resolución de Pub compatible con SDK instalado; no actualizar dependencias heredadas sin necesidad.
-- Preparar AuthRepository y roles mediante custom claims; bloquear registro hasta disponer del servicio confiable. No asignar admin desde registro ni fingir conexión.
-- Priorizar un flujo completo por historia. No considerar adaptadores o dependencias como historias terminadas.
+## Alcance de esta sesión
+Los módulos de las diez historias tienen implementación local y rutas conectadas. El trabajo está en la rama local de integración `feature/integracion-local-HU01-HU10`. No se ejecutó push, PR, fusión ni despliegue. Las ramas por historia y PR revisables no se presentan como terminados: se debe separar la integración después de su revisión, no fabricar diez ramas idénticas o vacías.
 
-## Scrumban
-Cinco sprints de dos semanas. Tablero: Backlog → Por hacer → En curso → En revisión → Hecho. Máximo dos tareas en curso por persona. Siguiendo el PDF: sprints 1–2 análisis/prototipos/fundamentos; sprint 3 HU01; sprint 4 HU02, HU03, HU04, HU05, HU06; sprint 5 HU07, HU08, HU09, HU10, integración. Confirmar capacidad real antes de comprometer todas las historias.
+## Matriz de implementación y revisión
+| HU | Código principal | Verificación automatizada actual | Pendiente manual/externo |
+|---|---|---|---|
+| 01 | auth/domain, auth/data, auth/presentation, core/router | Validadores, guardias, formulario; registro/login/reset en Auth Emulator; rol inmutable en reglas | Persistencia al cerrar proceso Android y cuenta Firebase real |
+| 02 | portfolio/domain/portfolio, presentation/profile_edit_page | Longitudes/tecnologías/GitHub y reglas de propietario/privacidad | Editar datos completos en dispositivo y medir latencia <5 s |
+| 03 | projects/presentation/project_edit_page, AppStore | Categorías, HTTPS, límites y slots 0–19 en reglas | Concurrencia entre dos dispositivos |
+| 04 | portfolio/domain/photo, profile_page y Storage rules | Recorte/compresión; Storage rechaza >1 MB, MIME incorrecto y propietario ajeno | Cámara física, permisos denegados, progreso real e iOS |
+| 05 | search/presentation/search_page, TalentFilter | Filtros AND y suspensión; páginas remotas de 20 | Carga masiva, resultados distribuidos en varias páginas y latencia |
+| 06 | portfolio/domain/contact, profile_page | Privacidad de opciones mailto/tel y asunto; creación autorizada de reporte | Apertura efectiva de apps de correo/marcador |
+| 07 | core/data/app_store | Cola durable por UID, lectura de última versión local, proyectos pendientes/eliminados | Reconexión física y resolución entre varios relojes/dispositivos |
+| 08 | favorites/presentation/favorites_page, profile_page | Persistencia/orden en Hive, reglas por empresa, deshacer implementado | Favoritos concurrentes y suspensión estando offline |
+| 09 | admin/presentation/admin_page, firestore.rules | Exclusión por rutas y reglas; moderar exige log atómico y motivo | Usabilidad del panel con administrador real |
+| 10 | settings, notifications/data, core/widgets/app_text, functions | Persistencia de idioma/tema/escala; carga y sintaxis de Functions | Quechua completo revisado por nativo, FCM físico, política de entrega/reintentos |
 
-## Próximos incrementos
-1. HU01: servicio de registro con rol estudiante/empresa, claims, reglas probadas en Emulator Suite, formularios y redirecciones, recuperación y persistencia de sesión.
-2. HU02/03: perfiles por UID, contacto privado en documento separado, proyectos por propietario, validaciones del PDF y migración explícita de SQLite.
-3. HU04: permisos, recorte, compresión <=1 MB, progreso y Storage protegido.
-4. HU05/06/08: catálogo paginado, debounce, filtros combinados, contacto por privacidad, reportes y favoritos por empresa.
-5. HU07: caché Hive de 50 perfiles, cola por UID, orden, versiones y reconexión.
-6. HU09/10: moderación auditada, motivos, español/quechua revisado por hablante, accesibilidad y FCM.
+La cobertura no equivale a aprobar todos los criterios de aceptación. En particular, no se garantiza todavía el SLA offline <30 s bajo carga, conflicto de favoritos entre dispositivos ni traducción completa de todos los mensajes dinámicos.
 
-Cada historia debe crearse desde develop revisado y contar con pruebas, documentación y PR propio. No integrar avances importantes sin revisión del compañero.
+## Decisiones técnicas
+- Administrador solo por custom claim `role: admin`. Los roles públicos student/company se crean una vez en users; no son editables por el cliente.
+- Perfil público y documento de contacto privado separados. Solo datos explícitamente compartidos se copian al perfil público.
+- Se preserva SQLite sin migración destructiva. La nueva aplicación usa Hive para caché y cola por UID.
+- Los proyectos usan identificadores UID_slot de 0 a 19 para que el backend haga cumplir el máximo de 20. Las eliminaciones conservan versión como tombstone para no resucitar una edición antigua.
+- La cola reintenta cada 10 s y cada llamada remota tiene timeout de 8 s. Los errores de autorización son visibles y no se presentan como guardados remotos.
+- Caché pública acotada a 50 perfiles; catálogo paginado y filtros sobre las páginas ya cargadas. Se puede solicitar más páginas cuando no hay coincidencias.
+- Se mantiene el nombre de paquete Dart `ejemplos` y el applicationId Android original para evitar romper importaciones/plataformas antes de acordar identidad definitiva.
+- El glosario quechua es inicial; no se atribuye validación a un hablante nativo.
 
-## Configuración externa necesaria
-Proyecto Firebase y permisos del propietario; identificadores de aplicaciones; Authentication habilitado; despliegue del servicio seguro de roles/reglas; emuladores Firebase; dispositivo Android; keystore para APK firmado. No enviar contraseñas privadas por chat. La ausencia de configuración impide validar servicios reales, no autoriza a inventar credenciales.
+## Evidencias de ejecución
+- Flutter analyze: sin incidencias tras corregir errores/lints detectados.
+- Flutter test --coverage: 15 pruebas aprobadas en la ejecución registrada; incluye unidades, Hive real en directorio temporal y widget de registro.
+- Firestore Emulator 1.22.0: prueba de reglas aprobada; cubre escalada de rol, propiedad, privacidad, límites, favoritos y auditoría.
+- Auth y Storage Emulator: prueba aprobada de alta, login, recuperación y rechazo de imágenes no autorizadas.
+- Functions: dependencias instaladas con lockfile, auditoría npm sin vulnerabilidades reportadas; `node --check` y carga de los dos exports correctas. No se desplegaron ni se probó envío FCM real.
+- Flutter build web --no-wasm-dry-run: compilación correcta. También compilación con USE_EMULATORS=true.
+- Flutter build apk --debug: APK generado en build/app/outputs/flutter-apk/app-debug.apk. Es depuración, no release firmado para distribución.
+- Revisión web: carga de login/registro y semántica accesible comprobadas; la automatización por DOM no se usa como evidencia de un flujo de registro completo.
 
-## Revisión del compañero
-Comparar feature/fundamentos con develop. Revisar preservación del código local, contrato AuthRepository, política de claims, límites de validación y tema burdeos. El arranque nuevo es una pantalla honesta de estado del incremento, no el producto terminado.
+## Incidencias del entorno resueltas/identificadas
+- Gradle no confiaba en el certificado de la red: para la compilación se creó un truststore temporal con las 126 raíces públicas ya confiables en Windows; no se desactivó TLS ni se cambió el almacén global. En otra máquina puede no ser necesario.
+- La caché Kotlin estaba en D: y los plugins Pub en C:, causando `different roots`. Se deshabilitó compilación incremental Kotlin en el proyecto.
+- permission_handler exige compileSdk 37; se ajustó el proyecto a esa versión instalada.
+- Los emuladores heredaban Java 8 por PATH: se ejecutaron con el JDK 25 incluido en Android Studio. Para iniciar Firebase CLI usar un JDK >=21.
+- El runtime de Storage rechazó BOM UTF-8: los archivos de reglas se guardaron sin BOM.
+- npm usó certificados de Windows con NODE_OPTIONS=--use-system-ca, sin desactivar verificación. Se fijó una dependencia transitiva compatible con Node 22+.
+- Flutter pub resuelve paquetes pero advierte que Windows necesita Modo de desarrollador para symlinks. No se modificó esa opción del sistema.
 
-## Evidencias del incremento
-- flutter analyze: sin incidencias (14,8 s).
-- flutter test: 2 pruebas aprobadas (credenciales y widget de inicio).
-- flutter build apk --debug: falló al descargar Gradle por SSLHandshakeException / PKIX path building failed. No se generó APK ni se desactivó validación TLS.
-- Resolución de paquetes completada; Flutter advirtió que Windows requiere soporte de enlaces simbólicos (Modo de desarrollador).
-- Firebase/Emulator Suite e integración Android: no ejecutadas.
+## Scrumban y continuidad
+Cinco sprints de dos semanas; Backlog → Por hacer → En curso → En revisión → Hecho; WIP máximo dos tareas por persona. No marcar Hecho sin revisión del compañero, prueba asociada y aceptación real. Sprints 1–2: análisis/fundamentos; 3: HU01; 4: HU02/03/04/05/06; 5: HU07/08/09/10 e integración. El código adelantado no sustituye la revisión ni las pruebas de campo.
+
+## Para el compañero
+Ejecutar los comandos del README. Revisar primero reglas/privacidad y la cola, después flujos y adaptación móvil. Probar con dos estudiantes, una empresa y un admin sintéticos. Revisar qué textos faltan en el glosario y comprobar lector de pantalla, contraste y texto grande. Para uso real faltan configuración Firebase autorizada, despliegue explícito, keystore release y prueba de usabilidad con cinco personas. No subir nada a GitHub hasta que el usuario lo autorice nuevamente.
+
+## Cobertura de esta ejecucion
+LCOV: 613/1412 lineas ejecutadas (43.4%). La cobertura global sigue siendo parcial; no sustituye pruebas de dispositivo, rendimiento y FCM.

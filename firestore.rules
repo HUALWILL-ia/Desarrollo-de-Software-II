@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed(){return request.auth != null;}
+  function admin(){return signed() && request.auth.token.get('role','') == 'admin';}
+  function owner(uid){return signed() && request.auth.uid == uid;}
+  function role(r){return signed() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == r;}
+  function active(uid){return get(/databases/$(database)/documents/profiles/$(uid)).data.status == 'active';}
+  function profileValid(d){return d.keys().hasOnly(['name','title','summary','level','technologies','github','shareEmail','sharePhone','email','phone','available','photo','status','updatedAt']) && d.name is string && d.name.size()>0 && d.name.size()<=100 && d.summary is string && d.summary.size()<=300 && d.level in ['Pregrado','Posgrado'] && d.technologies is list && d.technologies.size()>0 && d.technologies.size()<=15 && d.github is string && (d.github == '' || d.github.matches('https://github[.]com/.*')) && d.shareEmail is bool && d.sharePhone is bool && (d.shareEmail || d.email == '') && (d.sharePhone || d.phone == '') && d.updatedAt is int;}
+  function projectValid(d,id){return d.keys().hasOnly(['ownerId','title','description','category','technologies','url','article','status','updatedAt']) && d.ownerId == request.auth.uid && id.matches(request.auth.uid + '_([0-9]|1[0-9])') && d.title is string && d.title.size()>0 && d.title.size()<=80 && d.description is string && d.description.size()>0 && d.description.size()<=500 && d.category in ['Académico','Personal','Laboral','Investigación'] && d.technologies is list && d.technologies.size()>0 && (d.url=='' || d.url.matches('https://[^/]+.*')) && (d.article=='' || d.article.matches('https://[^/]+.*'));}
+  function audited(collection,id){let d=request.resource.data; let log=getAfter(/databases/$(database)/documents/admin_logs/$(d.latestLogId));return admin() && d.moderationReason is string && d.moderationReason.size()>0 && log.data.adminId==request.auth.uid && log.data.collection==collection && log.data.targetId==id && log.data.reason==d.moderationReason;}
+  match /users/{uid} {
+   allow read: if owner(uid) || admin();
+   allow create: if owner(uid) && request.resource.data.keys().hasOnly(['name','role','createdAt']) && request.resource.data.role in ['student','company'] && request.resource.data.name is string && request.resource.data.name.size()>0;
+   allow update,delete: if false;
+   match /devices/{device} {allow read,write: if owner(uid);}
+  }
+  match /profiles/{uid} {
+   allow read: if signed() && (owner(uid) || admin() || resource.data.status == 'active');
+   allow create: if owner(uid) && role('student') && request.resource.data.status=='active' && profileValid(request.resource.data);
+   allow update: if (owner(uid) && role('student') && request.resource.data.status==resource.data.status && profileValid(request.resource.data)) || (audited('profiles',uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','moderationReason','latestLogId','updatedAt']) && request.resource.data.status in ['active','hidden','suspended']);
+   match /private/{id} {allow read,write: if owner(uid) && role('student') && id=='contact';}
+  }
+  match /projects/{id} {
+   allow read: if signed() && (admin() || id.matches(request.auth.uid + '_([0-9]|1[0-9])') || resource.data.ownerId == request.auth.uid || (resource.data.status=='active' && active(resource.data.ownerId)));
+   allow create: if role('student') && projectValid(request.resource.data,id) && request.resource.data.status=='active';
+   allow update: if (role('student') && resource.data.ownerId==request.auth.uid && projectValid(request.resource.data,id) && (request.resource.data.status==resource.data.status || request.resource.data.status=='deleted' || (resource.data.status=='deleted' && request.resource.data.status=='active'))) || (audited('projects',id) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','moderationReason','latestLogId','updatedAt']) && request.resource.data.status in ['active','hidden','suspended']);
+   allow delete: if signed() && resource.data.ownerId==request.auth.uid && role('student');
+  }
+  match /favorites/{id} {
+   allow read: if role('company') && (id.matches(request.auth.uid + '_.*') || resource.data.ownerId==request.auth.uid);
+   allow create,update: if role('company') && request.resource.data.keys().hasOnly(['ownerId','profileId','savedAt','updatedAt','deleted']) && request.resource.data.ownerId==request.auth.uid && id==request.auth.uid+'_'+request.resource.data.profileId && (request.resource.data.get('deleted',false)==true || active(request.resource.data.profileId));
+   allow delete: if role('company') && resource.data.ownerId==request.auth.uid;
+  }
+  match /reports/{id} {
+   allow read: if admin();
+   allow create: if signed() && request.resource.data.keys().hasOnly(['reporterId','targetId','reason','resolved','updatedAt']) && request.resource.data.reporterId==request.auth.uid && request.resource.data.reason is string && request.resource.data.reason.size()>0 && request.resource.data.reason.size()<=300 && request.resource.data.resolved==false;
+   allow update: if audited('reports',id) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved','moderationReason','latestLogId','updatedAt']) && request.resource.data.resolved==true;
+  }
+  match /admin_logs/{id} {allow read: if admin();allow create: if admin() && request.resource.data.adminId==request.auth.uid && request.resource.data.reason is string && request.resource.data.reason.size()>0;allow update,delete: if false;}
+  match /notifications/{id} {allow read: if signed() && resource.data.ownerId==request.auth.uid;allow write: if false;}
+ }
+}

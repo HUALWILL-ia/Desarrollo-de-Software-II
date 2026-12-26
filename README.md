@@ -1,64 +1,90 @@
-﻿# Llank’ay
+# Llank’ay
 
-Portafolios digitales de estudiantes UNSAAC para conectar talento con empresas de Cusco.
+Aplicación Flutter de portafolios UNSAAC para vincular estudiantes con empresas de Cusco.
 
-## Estado real
-Incremento de fundamentos, no MVP terminado. Se inspeccionó el PDF completo y las diez capturas suministradas. La base ya tenía SQLite, edición de perfil, proyectos, certificaciones, cámara y preferencias; se conserva sin borrar datos.
+## Estado y alcance
+Se implementaron localmente los módulos HU01–HU10, sin subirlos a GitHub ni desplegar Firebase. Hay pruebas Flutter, pruebas de reglas Firestore y pruebas de Auth/Storage en emuladores. La entrega aún requiere revisión funcional en dispositivo, revisión lingüística del quechua y validación FCM real. No es una certificación de todos los criterios de aceptación.
 
 ## Tecnologías y requisitos
-Flutter 3.47.5 / Dart 3.13.4 comprobados; Riverpod, go_router, Firebase Auth/Firestore/Storage/Messaging y Hive. Las versiones exactas resueltas están en pubspec.lock. Android SDK, JDK y dispositivo Android son necesarios para generar/probar APK. En Windows habilitar Modo de desarrollador para enlaces simbólicos de plugins.
+Flutter 3.47.5 / Dart 3.13.4; Riverpod, go_router, Firebase Auth/Firestore/Storage/Messaging, Hive, image_picker, permission_handler, image y url_launcher. Versiones exactas en pubspec.lock. Android compileSdk 37, JDK 21+ compatible con Gradle 9.3.1. Windows necesita Modo de desarrollador para enlaces simbólicos de plugins. Node 22+ para Functions; Firebase CLI y Java 21+ para emuladores.
 
 ## Instalación
 ```sh
 git clone https://github.com/HUALWILL-ia/Desarrollo-de-Software-II.git
 cd Desarrollo-de-Software-II
-git checkout feature/fundamentos
 flutter pub get
-flutter run
+flutter run -d chrome
 ```
-El inicio explica el estado de configuración. No hay credenciales ni sesiones simuladas.
+Los cambios de esta sesión solo existen en el worktree local: aún no se pueden obtener con un clon remoto. Sin Firebase configurado, el login se muestra y explica la ausencia de backend; no simula cuentas ni éxito de operaciones.
 
-## Firebase
-Crear o proporcionar un proyecto propio. Habilitar Authentication con correo/contraseña, Firestore, Storage y FCM. Registrar el identificador Android real de la aplicación antes de descargar configuración. No publicar cuentas de servicio ni claves de firma.
-
-El adaptador de inicio acepta configuración explícita:
+## Firebase real
+Registrar el identificador Android actual `com.example.ejemplos` en un proyecto propio, habilitar correo/contraseña en Authentication, Firestore y Storage. No publicar cuentas de servicio, keystores ni contraseñas. La configuración se suministra mediante --dart-define, no mediante un .env cargado automáticamente.
 ```sh
 flutter run --dart-define=FIREBASE_ENABLED=true --dart-define=FIREBASE_API_KEY=VALOR --dart-define=FIREBASE_APP_ID=VALOR --dart-define=FIREBASE_SENDER_ID=VALOR --dart-define=FIREBASE_PROJECT_ID=VALOR --dart-define=FIREBASE_STORAGE_BUCKET=VALOR
 ```
-No usar valores de ejemplo para conectar. Firebase no está validado. El registro del adaptador está bloqueado hasta implementar un servicio seguro de aprovisionamiento de roles. Administrador solamente por custom claims confiables. Faltan reglas de seguridad y pruebas con emuladores: no desplegar backend todavía.
+Antes de usar datos reales, revisar y desplegar las reglas/índices versionados. No se ha ejecutado ningún despliegue. El registro público solo admite estudiante o empresa con rol inmutable en users. Administrador requiere custom claim `role: admin`, asignado desde un entorno administrativo de confianza; jamás desde la app.
 
-## Estructura y arquitectura
-- `lib/core/`: configuración y tema compartido basado en los prototipos burdeos.
-- `lib/features/auth/domain/`: contratos, sesión, roles y validación.
-- `lib/features/auth/data/`: adaptador Firebase sin credenciales.
-- `lib/main.dart`: arranque nuevo, Riverpod y go_router.
-- `lib/legacy_app.dart`: arranque original conservado.
-- `lib/screens/`, `lib/data/`, `lib/services/`: módulos locales heredados, pendientes de migración feature-first.
-- `docs/proyecto_integrador.pdf`: documento original suministrado.
-
-El módulo local heredado puede ejecutarse por separado:
+## Ejecución local con emuladores
+No requiere credenciales de producción. Todos los datos son sintéticos y se guardan solo en los emuladores.
 ```sh
-flutter run -t lib/legacy_app.dart
+firebase emulators:start --project demo-llankay --only auth,firestore,storage
+flutter run -d chrome --dart-define=USE_EMULATORS=true
 ```
-Contiene datos de demostración históricos. No representa usuarios Firebase ni implementa aislamiento multiusuario; no se conecta con las sesiones remotas hasta migrarlo. Mantener SQLite durante la transición evita descartar los proyectos existentes; Hive se inicializa, pero la caché y cola aún no están implementadas.
+Para el emulador Android usar `--dart-define=EMULATOR_HOST=10.0.2.2`. Para teléfono físico usar la IP local del equipo y configurar acceso a los emuladores solo en una red de pruebas. El permiso HTTP está habilitado únicamente en el manifiesto debug. FCM no se simula como operativo: no existe emulador FCM.
 
-## Historias
-| Historia | Estado |
-|---|---|
-| HU01 | Contrato, validaciones y adaptador parcial; formularios, roles seguros, rutas y pruebas remotas pendientes |
-| HU02–HU04 | Funciones locales heredadas; migración, privacidad y criterios completos pendientes |
-| HU05–HU06 | Pendientes |
-| HU07 | Dependencia Hive e inicialización; caché/sincronización pendientes |
-| HU08–HU10 | Pendientes |
+## Historias implementadas en código
+| Historia | Implementación | Validación pendiente |
+|---|---|---|
+| HU01 | Registro, login, recuperación, sesión Firebase, roles y guardias | Flujo Android y persistencia tras matar proceso |
+| HU02 | Editor, resumen 300, 1–15 tecnologías, GitHub, contactos privados por defecto | Latencia del catálogo en red real |
+| HU03 | Crear/editar/eliminar, cuatro categorías, artículo, límites 80/500 y 20 slots | Usabilidad y concurrencia entre dispositivos |
+| HU04 | Permiso cámara, galería, recorte cuadrado, compresión <=1 MB, preview/progreso | Cámara/galería físicas y permisos iOS |
+| HU05 | Debounce 300 ms, filtros combinados, paginación remota de 20, estado vacío | Volumen y rendimiento en dispositivo |
+| HU06 | Perfil, contacto mailto/tel por privacidad y reportes | Apps de correo/marcador físicas |
+| HU07 | Caché pública acotada a 50, cola Hive por UID, reintento periódico y versiones | Reconexión y conflictos multi-dispositivo bajo carga |
+| HU08 | Favoritos persistentes, orden, quitar/deshacer y ocultación de suspendidos | Consistencia entre varios dispositivos |
+| HU09 | Panel, búsqueda, motivo obligatorio, reactivación, reportes y auditoría atómica | Revisión del flujo completo con cuenta admin real |
+| HU10 | Glosario quechua inicial, tema, escala accesible, permisos FCM y funciones de envío | Revisión lingüística, cobertura completa de textos y entrega push física |
+
+## Arquitectura y carpetas
+- `lib/core/`: arranque, tema, rutas, AppStore, componentes comunes y glosario.
+- `lib/features/auth/`: dominio, repositorio Firebase y presentación.
+- `lib/features/portfolio/domain/`: validación, filtros, contactos y procesamiento de foto.
+- `lib/features/*/presentation/`: portafolio, proyectos, búsqueda, favoritos, moderación y ajustes.
+- `lib/features/notifications/data/`: recepción FCM y gestión de tokens.
+- `functions/`: disparadores de favoritos/moderación para notificaciones.
+- `firestore.rules`, `storage.rules`: autorización por rol/propietario y validaciones del backend.
+- `test/`: pruebas Flutter y de emuladores.
+- `docs/`: proyecto integrador, decisiones y evidencia.
+
+Los módulos locales anteriores permanecen en `lib/legacy_app.dart`, `lib/screens/`, `lib/data/` y `lib/services/`. No se importaron sus datos al sistema multiusuario: necesitan migración explícita con consentimiento. Se pueden ejecutar aparte con `flutter run -t lib/legacy_app.dart`; sus datos precargados son ejemplos, no usuarios reales.
+
+## Offline y privacidad
+Hive conserva caché pública, favoritos y operaciones pendientes por UID; las lecturas locales nunca mezclan contactos privados entre cuentas. Las escrituras pendientes se procesan en orden con transacciones por versión. El dispositivo debe protegerse con su bloqueo del sistema: Hive no está cifrado. La cola conserva operaciones rechazadas, muestra error y permite reintentar; no afirma que se guardaron remotamente. Los contactos sin autorización no se publican en el perfil; solo el propietario puede leer el documento privado.
 
 ## Pruebas
 ```sh
-flutter pub get
 flutter analyze
-flutter test
 flutter test --coverage
+# Con emuladores activos:
+node --test --test-concurrency=1 test/firebase/rules.test.mjs test/firebase/services.test.mjs
+npm --prefix functions ci --ignore-scripts
+npm --prefix functions run check
+flutter build web --no-wasm-dry-run
+flutter build apk --debug
 ```
-La prueba de contador incompatible se reemplazó por validaciones de credenciales y un widget test del arranque real. Las pruebas remotas, integración Android, accesibilidad, usabilidad con cinco personas y APK firmado siguen pendientes. Ver [plan](docs/IMPLEMENTACION.md).
+Las pruebas Firebase REST usan solo localhost y demo-llankay; borran los documentos del emulador de ese proyecto. Nunca apuntarlas a producción. La evidencia y las limitaciones se registran en [IMPLEMENTACION](docs/IMPLEMENTACION.md).
 
-## Ramas y contribución
-`main` estable; `develop` base de revisión; `feature/fundamentos` incremento actual. No se fusiona sin revisión. Para nuevas funcionalidades seguir [CONTRIBUTING](CONTRIBUTING.md). Usar ramas HU01–HU10 secuencialmente, commits convencionales y PR hacia develop. No publicar ramas vacías como si fueran historias implementadas.
+## Notificaciones y Functions
+Hay disparadores para favorito nuevo y cambio de estado del perfil. Requieren despliegue autorizado de Functions/FCM, configuración del proyecto y dispositivo compatible; escribir los archivos no los activa. Functions usa dependencias fijadas con lockfile. No se almacenan credenciales en el repositorio.
+
+## Git y contribución
+Se mantiene main sin cambios. La integración actual está en `feature/integracion-local-HU01-HU10`, sin push ni PR, por instrucción del usuario. No se crearon diez ramas vacías como sustituto de implementación. La separación en PR por historia se hará después de revisar la integración local. [CONTRIBUTING](CONTRIBUTING.md) explica cómo incorporar nuevas funcionalidades, ejecutar pruebas y preparar revisiones. Ninguna fusión está autorizada automáticamente.
+
+### Cuentas de prueba locales
+Con los emuladores activos:
+```sh
+npm --prefix functions ci --ignore-scripts
+npm --prefix functions run seed:emulator
+```
+Se crean únicamente en localhost: `student@example.invalid`, `company@example.invalid` y `admin@example.invalid`, contraseña sintética común `Synthetic123`. El script no admite proyectos de producción. Sus datos están identificados como DEMO/sintéticos; el administrador recibe su claim desde Admin SDK del emulador.
