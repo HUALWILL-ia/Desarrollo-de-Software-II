@@ -46,3 +46,12 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Local backend/signing configuration
+.env
+.env.*
+!.env.example
+*service-account*.json
+*.jks
+*.keystore
+android/key.properties
