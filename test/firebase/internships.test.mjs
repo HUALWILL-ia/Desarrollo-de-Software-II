@@ -27,6 +27,8 @@ test('HU11 permisos por empresa, ubicación válida, ofertas abiertas y contacto
  await check('internships/student','student',{...offer,ownerId:'student'},403);
  await check('internships/invalid-place','company-a',{...offer,place:{...place,longitude:181}},403);
  await check('internships/invalid-contact','company-a',{...offer,email:'invalid'},403);
+ await check('internships/valid-contact','company-a',{...offer,email:'student.smith@unsaac.edu.pe'},200);
+ await check('internships/spaced-contact','company-a',{...offer,email:'bad email@example.invalid'},403);
  await check('internships/invalid-url','company-a',{...offer,url:'http://example.org'},403);
  await check('internships/missing-place','company-a',{...offer,place:null},403);
  await check('internships/extra-private-data','company-a',{...offer,studentLocation:place},403);
