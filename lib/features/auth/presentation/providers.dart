@@ -24,7 +24,8 @@ String? redirectFor(Session? session, String path) {
   if (public) {
     return session.role == UserRole.student ? '/student/profile/edit' : home;
   }
-  if ((path.startsWith('/student') && session.role != UserRole.student) ||
+  if ((path.startsWith('/company') && session.role != UserRole.company) ||
+      (path.startsWith('/student') && session.role != UserRole.student) ||
       (path.startsWith('/admin') && session.role != UserRole.admin) ||
       (path == '/favorites' && session.role != UserRole.company)) {
     return home;

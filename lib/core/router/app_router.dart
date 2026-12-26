@@ -1,3 +1,6 @@
+import '../../features/internships/presentation/internships_page.dart';
+import '../../features/internships/presentation/company_pages.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -38,6 +41,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/student/project/:id/edit',
         builder: (_, state) => ProjectEditPage(id: state.pathParameters['id']),
+      ),
+      GoRoute(path: '/internships', builder: (_, _) => const InternshipsPage()),
+      GoRoute(
+        path: '/company/location',
+        builder: (_, _) => const CompanyLocationPage(),
+      ),
+      GoRoute(
+        path: '/company/internship/new',
+        builder: (_, _) => const InternshipEditPage(),
+      ),
+      GoRoute(
+        path: '/company/internship/:id/edit',
+        builder: (_, state) =>
+            InternshipEditPage(id: state.pathParameters['id']),
       ),
       GoRoute(path: '/search', builder: (_, _) => const SearchPage()),
       GoRoute(

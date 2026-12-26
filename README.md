@@ -79,7 +79,7 @@ Las pruebas Firebase REST usan solo localhost y demo-llankay; borran los documen
 Hay disparadores para favorito nuevo y cambio de estado del perfil. Requieren despliegue autorizado de Functions/FCM, configuración del proyecto y dispositivo compatible; escribir los archivos no los activa. Functions usa dependencias fijadas con lockfile. No se almacenan credenciales en el repositorio.
 
 ## Git y contribución
-Se mantiene main sin cambios. La integración actual está en `feature/integracion-local-HU01-HU10`, sin push ni PR, por instrucción del usuario. No se crearon diez ramas vacías como sustituto de implementación. La separación en PR por historia se hará después de revisar la integración local. [CONTRIBUTING](CONTRIBUTING.md) explica cómo incorporar nuevas funcionalidades, ejecutar pruebas y preparar revisiones. Ninguna fusión está autorizada automáticamente.
+Se mantiene main sin cambios. La integración actual está en `feature/integracion-local-HU01-HU10`, como base del avance anterior. La ampliación HU11 tiene rama individual y se prepara para publicación autorizada, sin fusionar a main. No se crearon diez ramas vacías como sustituto de implementación. La separación en PR por historia se hará después de revisar la integración local. [CONTRIBUTING](CONTRIBUTING.md) explica cómo incorporar nuevas funcionalidades, ejecutar pruebas y preparar revisiones. Ninguna fusión está autorizada automáticamente.
 
 ### Cuentas de prueba locales
 Con los emuladores activos:
@@ -88,3 +88,6 @@ npm --prefix functions ci --ignore-scripts
 npm --prefix functions run seed:emulator
 ```
 Se crean únicamente en localhost: `student@example.invalid`, `company@example.invalid` y `admin@example.invalid`, contraseña sintética común `Synthetic123`. El script no admite proyectos de producción. Sus datos están identificados como DEMO/sintéticos; el administrador recibe su claim desde Admin SDK del emulador.
+
+## Prácticas cercanas (HU11)
+Las empresas guardan su sede y publican ofertas presenciales, híbridas o remotas. Los estudiantes eligen una zona o solicitan ubicación del dispositivo para consultar ofertas por distancia. Su origen no se publica. [Uso, privacidad y pruebas](docs/HU11-practicas-cercanas.md). El script de emuladores incluye una sede/oferta sintética identificada como DEMO.

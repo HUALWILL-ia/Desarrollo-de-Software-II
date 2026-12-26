@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 ## Incremento local HU01–HU10 — 2026-12-26
 - Registro/login/reset con Firebase, roles públicos inmutables y administrador por claim.
@@ -12,3 +12,8 @@
 ## 0.1.0 — Fundamentos
 - Inspección del PDF/prototipos y conservación del código SQLite anterior.
 - Riverpod/go_router, tema burdeos, dependencias Firebase/Hive y documentación de transición.
+
+## HU11 - Prácticas cercanas
+- Sede privada de empresa y ofertas con ubicación de publicación, contacto, modalidades y cierre/reapertura.
+- GPS bajo permiso o selección en mapa, radio configurable y ubicación del estudiante solo en el dispositivo.
+- Reglas de propietario/coordenadas, pruebas de dominio/widgets/emulador y datos DEMO opcionales.

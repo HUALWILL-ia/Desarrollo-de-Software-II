@@ -70,5 +70,7 @@
 <string>Llankay usa la camara para tu foto de perfil.</string>
 <key>NSPhotoLibraryUsageDescription</key>
 <string>Llankay permite elegir tu foto de perfil.</string>
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>Llankay usa tu ubicacion al solicitar practicas cercanas o marcar la sede de tu empresa.</string>
 </dict>
 </plist>

@@ -9,6 +9,21 @@ service cloud.firestore {
   function profileValid(d){return d.keys().hasOnly(['name','title','summary','level','technologies','github','shareEmail','sharePhone','email','phone','available','photo','status','updatedAt']) && d.name is string && d.name.size()>0 && d.name.size()<=100 && d.summary is string && d.summary.size()<=300 && d.level in ['Pregrado','Posgrado'] && d.technologies is list && d.technologies.size()>0 && d.technologies.size()<=15 && d.github is string && (d.github == '' || d.github.matches('https://github[.]com/.*')) && d.shareEmail is bool && d.sharePhone is bool && (d.shareEmail || d.email == '') && (d.sharePhone || d.phone == '') && d.updatedAt is int;}
   function projectValid(d,id){return d.keys().hasOnly(['ownerId','title','description','category','technologies','url','article','status','updatedAt']) && d.ownerId == request.auth.uid && id.matches(request.auth.uid + '_([0-9]|1[0-9])') && d.title is string && d.title.size()>0 && d.title.size()<=80 && d.description is string && d.description.size()>0 && d.description.size()<=500 && d.category in ['Académico','Personal','Laboral','Investigación'] && d.technologies is list && d.technologies.size()>0 && (d.url=='' || d.url.matches('https://[^/]+.*')) && (d.article=='' || d.article.matches('https://[^/]+.*'));}
   function audited(collection,id){let d=request.resource.data; let log=getAfter(/databases/$(database)/documents/admin_logs/$(d.latestLogId));return admin() && d.moderationReason is string && d.moderationReason.size()>0 && log.data.adminId==request.auth.uid && log.data.collection==collection && log.data.targetId==id && log.data.reason==d.moderationReason;}
+  function placeValid(p){return p is map && p.keys().hasAll(['latitude','longitude','address']) && p.keys().hasOnly(['latitude','longitude','address']) && p.latitude is number && p.longitude is number && p.latitude>=-90 && p.latitude<=90 && p.longitude>=-180 && p.longitude<=180 && p.address is string && p.address.size()>0 && p.address.size()<=200;}
+  function officeValid(d){return d.keys().hasAll(['name','place','updatedAt']) && d.keys().hasOnly(['name','place','updatedAt']) && d.name is string && d.name.size()>0 && d.name.size()<=100 && placeValid(d.place) && d.updatedAt is int;}
+  function internshipValid(d){return d.keys().hasAll(['ownerId','company','title','description','mode','status','email','url','place','updatedAt']) && d.keys().hasOnly(['ownerId','company','title','description','mode','status','email','url','place','updatedAt']) && d.company is string && d.company.size()>0 && d.company.size()<=100 && d.title is string && d.title.size()>0 && d.title.size()<=100 && d.description is string && d.description.size()>0 && d.description.size()<=1500 && d.mode in ['Presencial','Híbrida','Remota'] && d.status in ['open','closed'] && d.email is string && d.email.size()<=200 && (d.email=='' || d.email.matches('^[^\\s@]+@[^\\s@]+[.][^\\s@]+$')) && d.url is string && d.url.size()<=500 && (d.url=='' || d.url.matches('https://[^/]+.*')) && (d.email!='' || d.url!='') && ((d.mode=='Remota' && d.place==null) || placeValid(d.place)) && d.updatedAt is int;}
+  match /companies/{uid} {
+   allow read: if owner(uid) || admin();
+   allow create,update: if owner(uid) && role('company') && officeValid(request.resource.data);
+   allow delete: if false;
+  }
+  match /internships/{id} {
+   allow get: if signed() && (!exists(/databases/$(database)/documents/internships/$(id)) || admin() || resource.data.ownerId==request.auth.uid || resource.data.status=='open');
+   allow list: if signed() && (admin() || resource.data.ownerId==request.auth.uid || resource.data.status=='open');
+   allow create: if role('company') && request.resource.data.ownerId==request.auth.uid && internshipValid(request.resource.data);
+   allow update: if role('company') && resource.data.ownerId==request.auth.uid && request.resource.data.ownerId==resource.data.ownerId && internshipValid(request.resource.data);
+   allow delete: if false;
+  }
   match /users/{uid} {
    allow read: if owner(uid) || admin();
    allow create: if owner(uid) && request.resource.data.keys().hasOnly(['name','role','createdAt']) && request.resource.data.role in ['student','company'] && request.resource.data.name is string && request.resource.data.name.size()>0;

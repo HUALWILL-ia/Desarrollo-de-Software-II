@@ -76,6 +76,14 @@ class AppShell extends ConsumerWidget {
               icon: const Icon(Icons.search),
               onPressed: () => context.go('/search'),
             ),
+            if (role == UserRole.student || role == UserRole.company)
+              IconButton(
+                tooltip: role == UserRole.company
+                    ? 'Mis ofertas de pr\u00e1cticas'
+                    : 'Pr\u00e1cticas cercanas',
+                icon: const Icon(Icons.work_outline),
+                onPressed: () => context.go('/internships'),
+              ),
             if (role == UserRole.student)
               IconButton(
                 tooltip: 'Portafolio',
