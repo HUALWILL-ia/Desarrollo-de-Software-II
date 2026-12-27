@@ -109,6 +109,11 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     ? FirebaseAuth.instance.currentUser?.email ?? 'Cuenta'
                     : 'Cuenta',
               ),
+              subtitle: Text(
+                Backend.enabled
+                    ? 'Proyecto Firebase: ${Backend.projectId}'
+                    : 'Sin Firebase',
+              ),
             ),
             const SizedBox(height: 24),
             Text(prefs.language == 'qu' ? 'Rimay' : 'Idioma'),

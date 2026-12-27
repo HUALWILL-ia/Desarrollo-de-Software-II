@@ -18,11 +18,12 @@ flutter run -d chrome
 El proyecto actualizado se obtiene clonando el repositorio, en su rama predeterminada `main`. Si ya tienes una copia, guarda primero tus cambios y actualiza con `git pull --ff-only origin main` desde esa rama. Sin Firebase configurado, el login se muestra y explica la ausencia de backend; no simula cuentas ni éxito de operaciones.
 
 ## Firebase real
-Registrar el identificador Android actual `com.example.ejemplos` en un proyecto propio, habilitar correo/contraseña en Authentication, Firestore y Storage. No publicar cuentas de servicio, keystores ni contraseñas. La configuración se suministra mediante --dart-define, no mediante un .env cargado automáticamente.
-```sh
-flutter run --dart-define=FIREBASE_ENABLED=true --dart-define=FIREBASE_API_KEY=VALOR --dart-define=FIREBASE_APP_ID=VALOR --dart-define=FIREBASE_SENDER_ID=VALOR --dart-define=FIREBASE_PROJECT_ID=VALOR --dart-define=FIREBASE_STORAGE_BUCKET=VALOR
+La app se conecta a un proyecto Firebase propio en el plan gratuito Spark, sin tarjeta. El identificador Android es `pe.edu.unsaac.llankay`. La configuración no está en el repositorio: cada integrante genera `firebase.local.json` (en `.gitignore`) a partir del `google-services.json` del proyecto.
+```powershell
+powershell -ExecutionPolicy Bypass -File tool\generar_firebase_local.ps1 "$env:USERPROFILE\Downloads\google-services.json"
+flutter run --dart-define-from-file=firebase.local.json
 ```
-Antes de usar datos reales, revisar y desplegar las reglas/índices versionados. No se ha ejecutado ningún despliegue. El registro público solo admite estudiante o empresa con rol inmutable en users. Administrador requiere custom claim `role: admin`, asignado desde un entorno administrativo de confianza; jamás desde la app.
+Creación del proyecto, publicación de reglas y problemas frecuentes: [docs/FIREBASE.md](docs/FIREBASE.md). Storage y Functions exigen el plan Blaze, por eso no se usan. El registro público solo admite estudiante o empresa, con rol inmutable en `users`. El administrador requiere el custom claim `role: admin`, asignado desde un entorno administrativo de confianza y nunca desde la app.
 
 ## Ejecución local con emuladores
 No requiere credenciales de producción. Todos los datos son sintéticos y se guardan solo en los emuladores.

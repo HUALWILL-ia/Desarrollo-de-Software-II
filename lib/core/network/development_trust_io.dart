@@ -7,8 +7,8 @@ import 'package:flutter/foundation.dart';
 Future<void> configureDevelopmentTrust() async {
   const path = String.fromEnvironment('DEV_CA_FILE');
   if (!kDebugMode || path.isEmpty) return;
-  if (!path.startsWith('/data/user/0/com.example.ejemplos/files/') &&
-      !path.startsWith('/data/data/com.example.ejemplos/files/')) {
+  if (!path.startsWith('/data/user/0/pe.edu.unsaac.llankay/files/') &&
+      !path.startsWith('/data/data/pe.edu.unsaac.llankay/files/')) {
     throw StateError(
       'La CA local debe estar en el directorio privado de la app de depuración.',
     );
