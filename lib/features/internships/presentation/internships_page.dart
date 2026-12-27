@@ -109,7 +109,7 @@ class _InternshipsPageState extends ConsumerState<InternshipsPage> {
       await ref
           .read(internshipsProvider)
           .status(offer, close ? 'closed' : 'open');
-      if (mounted) setState(() => loading = load());
+      if (mounted) setState(() { loading = load(); });
     } catch (_) {
       if (mounted) {
         notice(
@@ -126,7 +126,7 @@ class _InternshipsPageState extends ConsumerState<InternshipsPage> {
     actions: [
       IconButton(
         tooltip: 'Actualizar ofertas',
-        onPressed: () => setState(() => loading = load()),
+        onPressed: () => setState(() { loading = load(); }),
         icon: const Icon(Icons.refresh),
       ),
     ],
@@ -308,7 +308,7 @@ class _InternshipsPageState extends ConsumerState<InternshipsPage> {
             ),
           LoadView<OffersResult>(
             future: loading,
-            retry: () => setState(() => loading = load()),
+            retry: () => setState(() { loading = load(); }),
             builder: (result) {
               final filtered = result.offers
                   .where(

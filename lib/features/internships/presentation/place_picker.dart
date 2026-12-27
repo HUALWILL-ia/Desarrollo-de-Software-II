@@ -62,7 +62,7 @@ class _MapDialogState extends State<_MapDialog> {
       final p = await LocationService().current();
       if (mounted) select(p);
     } catch (e) {
-      if (mounted) setState(() => error = e.toString());
+      if (mounted) setState(() { error = e.toString(); });
     } finally {
       if (mounted) setState(() => busy = false);
     }

@@ -27,6 +27,9 @@ test('Firebase rules: roles, ownership, privacy, project limits, favorites and a
  await check('profiles/student/private/contact','student',{email:'private@example.invalid',phone:'000'},200);
  await check('profiles/student/private/contact','company',null,403);
  await check('profiles/student','student',{...profile,summary:'x'.repeat(301)},403);
+ await check('profiles/student','student',{...profile,photo:'data:image/jpeg;base64,'+'A'.repeat(40000)},200);
+ await check('profiles/student','student',{...profile,photo:'data:image/jpeg;base64,'+'A'.repeat(70000)},403);
+ await check('profiles/student','student',{...profile,photo:'https://example.invalid/x.jpg'},403);
  await check('profiles/student','student',{...profile,email:'private@example.invalid'},403);
  const project={ownerId:'student',title:'Synthetic project',description:'Synthetic description',technologies:['Dart'],category:'Investigación',url:'https://example.invalid',article:'',status:'active',updatedAt:1};
  await check('projects/student_19','student',project,200);

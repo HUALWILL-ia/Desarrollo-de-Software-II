@@ -7,7 +7,7 @@ gratuito **Spark**: no hace falta registrar una tarjeta.
 |---|---|---|
 | Authentication (correo y contraseña) | Sí | Registro, sesión, recuperación y verificación de correo |
 | Cloud Firestore | Sí (cuota gratuita diaria) | Perfiles, proyectos, favoritos, reportes, ofertas y comentarios |
-| Cloud Storage | **No**: exige Blaze desde 2026 | La foto de perfil se guarda comprimida en Firestore |
+| Cloud Storage | **No**: exige Blaze desde 2026 | La foto de perfil (256 px, 40 KB o menos) se guarda en `profiles/{uid}.photo` |
 | Cloud Functions | **No**: exige Blaze | Las notificaciones no se envían desde el servidor |
 | Cloud Messaging (recepción) | Sí | El cliente puede registrar el token; el envío necesita un servidor |
 

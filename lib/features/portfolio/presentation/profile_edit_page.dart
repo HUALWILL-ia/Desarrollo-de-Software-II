@@ -137,7 +137,7 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
     ],
     child: LoadView<void>(
       future: loading,
-      retry: () => setState(() => loading = load()),
+      retry: () => setState(() { loading = load(); }),
       builder: (_) => Form(
         key: form,
         child: ListView(

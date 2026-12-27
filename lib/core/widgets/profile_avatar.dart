@@ -1,5 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
+import '../../features/portfolio/domain/photo.dart';
+
+/// Avatar circular: foto guardada en el perfil (data URI), URL antigua de
+/// Storage o, si no hay foto, las iniciales del nombre (criterio de HU04).
 class ProfileAvatar extends StatelessWidget {
   const ProfileAvatar({
     super.key,
@@ -9,6 +15,19 @@ class ProfileAvatar extends StatelessWidget {
   });
   final String name, url;
   final double size;
+
+  /// Decodificar base64 en cada reconstrucción sería costoso en el catálogo;
+  /// se guardan los últimos avatares decodificados.
+  static final _decoded = <String, Uint8List?>{};
+  static Uint8List? _bytes(String value) {
+    final key = value.length > 64
+        ? '${value.length}:${value.substring(value.length - 64)}'
+        : value;
+    if (_decoded.containsKey(key)) return _decoded[key];
+    if (_decoded.length >= 60) _decoded.remove(_decoded.keys.first);
+    return _decoded[key] = avatarBytes(value);
+  }
+
   @override
   Widget build(BuildContext context) {
     final parts = name
@@ -44,14 +63,25 @@ class ProfileAvatar extends StatelessWidget {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: url.isEmpty
-            ? fallback
-            : Image.network(
-                url,
-                fit: BoxFit.cover,
-                cacheWidth: (size * 2).round(),
-                errorBuilder: (_, _, _) => fallback,
-              ),
+        child: switch (url) {
+          '' => fallback,
+          _ when url.startsWith(avatarPrefix) => switch (_bytes(url)) {
+            final Uint8List bytes => Image.memory(
+              bytes,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              cacheWidth: (size * 2).round(),
+              errorBuilder: (_, _, _) => fallback,
+            ),
+            null => fallback,
+          },
+          _ => Image.network(
+            url,
+            fit: BoxFit.cover,
+            cacheWidth: (size * 2).round(),
+            errorBuilder: (_, _, _) => fallback,
+          ),
+        },
       ),
     );
   }
