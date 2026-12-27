@@ -36,7 +36,7 @@ Para el emulador Android usar `--dart-define=EMULATOR_HOST=10.0.2.2`. Para telé
 ## Historias implementadas en código
 | Historia | Implementación | Validación pendiente |
 |---|---|---|
-| HU01 | Registro, login, recuperación, sesión Firebase, roles y guardias | Flujo Android y persistencia tras matar proceso |
+| HU01 | Registro, login, recuperación, **verificación de correo** (app y reglas), sesión Firebase, roles y guardias | Flujo Android y persistencia tras matar proceso |
 | HU02 | Editor, resumen 300, 1–15 tecnologías, GitHub, contactos privados por defecto | Latencia del catálogo en red real |
 | HU03 | Crear/editar/eliminar, cuatro categorías, artículo, límites 80/500 y 20 slots | Usabilidad y concurrencia entre dispositivos |
 | HU04 | Permiso cámara, galería, recorte cuadrado, compresión <=1 MB, preview/progreso | Cámara/galería físicas y permisos iOS |

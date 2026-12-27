@@ -17,7 +17,7 @@ class FirebaseAuthRepository implements AuthRepository {
         if (user == null) return null;
         final token = await user.getIdTokenResult();
         if (token.claims?['role'] == 'admin') {
-          return Session(user.uid, UserRole.admin);
+          return Session(user.uid, UserRole.admin, email: user.email ?? '');
         }
         final account = await FirebaseFirestore.instance
             .collection('users')
@@ -29,7 +29,12 @@ class FirebaseAuthRepository implements AuthRepository {
           'student' => UserRole.student,
           _ => throw StateError('Cuenta sin rol válido'),
         };
-        return Session(user.uid, role);
+        return Session(
+          user.uid,
+          role,
+          verified: user.emailVerified,
+          email: user.email ?? '',
+        );
       });
   @override
   Future<void> signIn(String email, String password) async {
@@ -72,6 +77,33 @@ class FirebaseAuthRepository implements AuthRepository {
       await credential.user!.delete();
       rethrow;
     }
+    // Fuera del try: si el correo no sale (cuota, red), la cuenta ya es válida
+    // y la pantalla de verificación permite reenviarlo.
+    try {
+      await auth.setLanguageCode('es');
+      await credential.user!.sendEmailVerification();
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> sendVerification() async {
+    final user = auth.currentUser;
+    if (user == null) throw StateError('Inicia sesión primero');
+    await auth.setLanguageCode('es');
+    await user.sendEmailVerification();
+  }
+
+  @override
+  Future<bool> checkVerification() async {
+    final user = auth.currentUser;
+    if (user == null) return false;
+    await user.reload();
+    final fresh = auth.currentUser;
+    if (fresh == null || !fresh.emailVerified) return false;
+    // El token anterior todavía dice email_verified=false. Renovarlo dispara
+    // idTokenChanges, la sesión se recalcula y el router sale de /verify.
+    await fresh.getIdToken(true);
+    return true;
   }
 
   @override

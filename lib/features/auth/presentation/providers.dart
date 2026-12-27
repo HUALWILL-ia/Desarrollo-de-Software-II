@@ -20,6 +20,13 @@ String homeFor(UserRole role) => switch (role) {
 String? redirectFor(Session? session, String path) {
   final public = path == '/login' || path == '/register';
   if (session == null) return public ? null : '/login';
+  // Sin correo verificado solo se puede estar en la pantalla de verificación.
+  if (!session.verified) return path == '/verify' ? null : '/verify';
+  if (path == '/verify') {
+    return session.role == UserRole.student
+        ? '/student/profile/edit'
+        : homeFor(session.role);
+  }
   final home = homeFor(session.role);
   if (public) {
     return session.role == UserRole.student ? '/student/profile/edit' : home;

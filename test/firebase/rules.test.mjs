@@ -3,22 +3,26 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const root='http://127.0.0.1:8080/v1/projects/demo-llankay/databases/(default)/documents';
-function token(uid,role){const enc=o=>Buffer.from(JSON.stringify(o)).toString('base64url');return `${enc({alg:'none',typ:'JWT'})}.${enc({iss:'https://securetoken.google.com/demo-llankay',aud:'demo-llankay',iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+3600,sub:uid,user_id:uid,firebase:{sign_in_provider:'password'},...(role?{role}:{})})}.`;}
+function token(uid,role,verified=true){const enc=o=>Buffer.from(JSON.stringify(o)).toString('base64url');return `${enc({alg:'none',typ:'JWT'})}.${enc({iss:'https://securetoken.google.com/demo-llankay',aud:'demo-llankay',iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+3600,sub:uid,user_id:uid,...(verified?{email_verified:true}:{}),firebase:{sign_in_provider:'password'},...(role?{role}:{})})}.`;}
 function value(v){if(v===null)return {nullValue:null};if(Array.isArray(v))return {arrayValue:{values:v.map(value)}};if(typeof v==='boolean')return {booleanValue:v};if(typeof v==='number')return {integerValue:String(v)};if(typeof v==='object')return {mapValue:{fields:fields(v)}};return {stringValue:v};}
 function fields(data){return Object.fromEntries(Object.entries(data).map(([k,v])=>[k,value(v)]));}
-async function request(path,uid,data,role){const response=await fetch(`${root}/${path}`,{method:data?'PATCH':'GET',headers:{Authorization:`Bearer ${token(uid,role)}`,'Content-Type':'application/json'},...(data?{body:JSON.stringify({fields:fields(data)})}:{})});const body=await response.text();return {status:response.status,body};}
+async function request(path,uid,data,role,verified=true){const response=await fetch(`${root}/${path}`,{method:data?'PATCH':'GET',headers:{Authorization:`Bearer ${token(uid,role,verified)}`,'Content-Type':'application/json'},...(data?{body:JSON.stringify({fields:fields(data)})}:{})});const body=await response.text();return {status:response.status,body};}
 const profile={name:'Synthetic Student',title:'Developer',summary:'Synthetic test data',level:'Pregrado',technologies:['Flutter'],github:'',shareEmail:false,sharePhone:false,email:'',phone:'',available:true,photo:'',status:'active',updatedAt:1};
 test('Firebase rules: roles, ownership, privacy, project limits, favorites and audited moderation',async()=>{
  const rules=await readFile(new URL('../../firestore.rules',import.meta.url),'utf8');
  const load=await fetch('http://127.0.0.1:8080/emulator/v1/projects/demo-llankay:securityRules',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({rules:{files:[{name:'firestore.rules',content:rules}]}})});
  assert.equal(load.status,200,await load.text());
  await fetch('http://127.0.0.1:8080/emulator/v1/projects/demo-llankay/databases/(default)/documents',{method:'DELETE'});
- async function check(path,uid,data,status,role){const response=await request(path,uid,data,role);assert.equal(response.status,status,`${path}: ${response.body}`);}
+ async function check(path,uid,data,status,role,verified=true){const response=await request(path,uid,data,role,verified);assert.equal(response.status,status,`${path}: ${response.body}`);}
  await check('users/student','student',{name:'Synthetic student',role:'student',createdAt:1},200);
  await check('users/company','company',{name:'Synthetic company',role:'company',createdAt:1},200);
  await check('users/evil','evil',{name:'Synthetic evil',role:'admin',createdAt:1},403);
  await check('users/student','student',{name:'Synthetic student',role:'company',createdAt:1},403);
+ await check('users/pending','pending',{name:'Synthetic pending',role:'student',createdAt:1},200,undefined,false);
+ await check('profiles/pending','pending',profile,403,undefined,false);
  await check('profiles/student','student',profile,200);
+ await check('profiles/student','pending',null,403,undefined,false);
+ await check('reports/r0','pending',{reporterId:'pending',targetId:'student',reason:'Synthetic reason',resolved:false,updatedAt:1},403,undefined,false);
  await check('profiles/student','company',{...profile,name:'Unauthorized'},403);
  await check('profiles/student/private/contact','student',{email:'private@example.invalid',phone:'000'},200);
  await check('profiles/student/private/contact','company',null,403);

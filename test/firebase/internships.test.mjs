@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const project='demo-llankay-hu11',host='http://127.0.0.1:8180',root=`${host}/v1/projects/${project}/databases/(default)/documents`;
-function token(uid){const enc=o=>Buffer.from(JSON.stringify(o)).toString('base64url');return `${enc({alg:'none',typ:'JWT'})}.${enc({iss:`https://securetoken.google.com/${project}`,aud:project,iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+3600,sub:uid,user_id:uid,firebase:{sign_in_provider:'password'}})}.`;}
+function token(uid){const enc=o=>Buffer.from(JSON.stringify(o)).toString('base64url');return `${enc({alg:'none',typ:'JWT'})}.${enc({iss:`https://securetoken.google.com/${project}`,aud:project,iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+3600,sub:uid,user_id:uid,email_verified:true,firebase:{sign_in_provider:'password'}})}.`;}
 function value(v){if(v===null)return{nullValue:null};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(typeof v==='string')return{stringValue:v};if(typeof v==='boolean')return{booleanValue:v};return{mapValue:{fields:fields(v)}};}
 function fields(data){return Object.fromEntries(Object.entries(data).map(([k,v])=>[k,value(v)]));}
 async function check(path,uid,data,status){const response=await fetch(`${root}/${path}`,{method:data?'PATCH':'GET',headers:{...(uid?{Authorization:`Bearer ${token(uid)}`}:{ }),'Content-Type':'application/json'},...(data?{body:JSON.stringify({fields:fields(data)})}:{})});assert.equal(response.status,status,`${path}: ${await response.text()}`);}

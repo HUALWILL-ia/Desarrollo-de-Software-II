@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/auth_page.dart';
+import '../../features/auth/presentation/verify_email_page.dart';
 import '../../features/auth/presentation/providers.dart';
 import '../../features/portfolio/presentation/profile_page.dart';
 import '../../features/portfolio/presentation/profile_edit_page.dart';
@@ -29,6 +30,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/register',
         builder: (_, _) => const AuthPage(register: true),
       ),
+      GoRoute(path: '/verify', builder: (_, _) => const VerifyEmailPage()),
       GoRoute(path: '/student/profile', builder: (_, _) => const ProfilePage()),
       GoRoute(
         path: '/student/profile/edit',
