@@ -78,7 +78,7 @@ class _CompanyLocationPageState extends ConsumerState<CompanyLocationPage> {
     title: 'Ubicación de mi empresa',
     child: LoadView<void>(
       future: loading,
-      retry: () => setState(() => loading = load()),
+      retry: () => setState(() { loading = load(); }),
       builder: (_) => ListView(
         padding: const EdgeInsets.all(24),
         children: [
@@ -263,7 +263,7 @@ class _InternshipEditPageState extends ConsumerState<InternshipEditPage> {
     title: widget.id == null ? 'Publicar prácticas' : 'Editar oferta',
     child: LoadView<void>(
       future: loading,
-      retry: () => setState(() => loading = load()),
+      retry: () => setState(() { loading = load(); }),
       builder: (_) => ListView(
         padding: const EdgeInsets.all(24),
         children: [

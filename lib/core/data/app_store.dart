@@ -4,7 +4,7 @@ import 'sync_policy.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:hive/hive.dart';
 
 import '../../features/portfolio/domain/portfolio.dart';
@@ -173,8 +173,21 @@ class AppStore extends ChangeNotifier {
     await sync();
   }
 
+  /// Con la app en segundo plano (por ejemplo, mientras la cámara está
+  /// abierta) Android corta los streams de Firestore con UNAVAILABLE. Un
+  /// intento de sincronizar en ese momento mostraría «Sin conexión» sin serlo;
+  /// se espera a que la app vuelva al frente.
+  bool get _inBackground {
+    try {
+      final state = WidgetsBinding.instance.lifecycleState;
+      return state != null && state != AppLifecycleState.resumed;
+    } catch (_) {
+      return false; // Pruebas sin binding de Flutter.
+    }
+  }
+
   Future<void> sync() async {
-    if (syncing || db == null || uid == null) return;
+    if (syncing || db == null || uid == null || _inBackground) return;
     syncing = true;
     try {
       if (pending == 0) {
@@ -216,11 +229,13 @@ class AppStore extends ChangeNotifier {
       offline = false;
       syncError = null;
     } on FirebaseException catch (e) {
+      debugPrint('Sincronización: ${e.code} ${e.message}');
       offline = e.code != 'permission-denied';
       syncError = e.code == 'permission-denied'
           ? 'Acceso denegado al sincronizar. Revisa permisos o estado del perfil.'
           : 'No se pudo sincronizar. Reintenta con conexión.';
     } catch (e) {
+      debugPrint('Sincronización: $e');
       offline = true;
       syncError = 'No se pudo sincronizar. Los cambios siguen guardados en este dispositivo.';
     } finally {

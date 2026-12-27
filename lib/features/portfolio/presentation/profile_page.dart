@@ -2,7 +2,6 @@ import '../../../core/widgets/profile_avatar.dart';
 import 'profile_readiness.dart';
 import '../../../core/widgets/app_text.dart';
 
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +9,7 @@ import '../domain/photo.dart';
 
 import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -94,35 +94,33 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         ),
       );
       if (approved != true) return;
-      setState(() => progress = 0);
-      final task = FirebaseStorage.instance
-          .ref('avatars/$uid/profile.jpg')
-          .putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-      final subscription = task.snapshotEvents.listen((s) {
-        if (mounted) {
-          setState(() => progress = s.bytesTransferred / s.totalBytes);
-        }
+      // Sin Storage: la foto viaja dentro del perfil (ver domain/photo.dart).
+      // La barra avanza por etapas: reducir, guardar y confirmar.
+      setState(() => progress = 0.2);
+      final avatar = avatarDataUri(avatarPhoto(bytes));
+      if (mounted) setState(() => progress = 0.6);
+      await store.put('profiles', uid, {
+        ...profile..remove('id'),
+        'photo': avatar,
       });
-      try {
-        await task;
-        final url = await task.snapshot.ref.getDownloadURL();
-        await store.put('profiles', uid, {
-          ...profile..remove('id'),
-          'photo': url,
-        });
-      } finally {
-        await subscription.cancel();
-      }
-      if (mounted) setState(() => loading = load());
-    } catch (_) {
+      if (mounted) setState(() => progress = 1);
+      if (mounted) setState(() { loading = load(); });
+    } on PlatformException catch (e) {
+      // image_picker avisa así cuando el sistema niega la cámara o la galería.
+      debugPrint('Foto de perfil (plataforma): ${e.code} ${e.message}');
       if (mounted) {
         notice(
           context,
-          source == ImageSource.camera
+          e.code.contains('access_denied')
               ? 'Necesitamos acceso a la cámara. Puedes elegir de la galería.'
-              : 'No se pudo subir la imagen',
+              : 'No se pudo abrir la cámara o la galería.',
         );
       }
+    } catch (e, stack) {
+      // Cualquier otro fallo (imagen, guardado) se registra para depurarlo y
+      // no se confunde con un problema de permisos.
+      debugPrint('Foto de perfil: $e\n$stack');
+      if (mounted) notice(context, 'No se pudo guardar la foto');
     } finally {
       if (mounted) setState(() => progress = null);
     }
@@ -251,7 +249,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     title: own ? 'Mi portafolio' : 'Perfil',
     child: LoadView<(Record?, List<Record>)>(
       future: loading,
-      retry: () => setState(() => loading = load()),
+      retry: () => setState(() { loading = load(); }),
       builder: (result) {
         final p = result.$1;
         if (p == null) {
@@ -436,7 +434,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                           delete: true,
                                         );
                                     if (mounted) {
-                                      setState(() => loading = load());
+                                      setState(() { loading = load(); });
                                     }
                                   } catch (_) {
                                     if (context.mounted) {

@@ -60,7 +60,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         .snapshots()
         .listen((_) {
           if (mounted) {
-            setState(() => loading = findMatches());
+            setState(() { loading = findMatches(); });
           }
         }, onError: (_) {});
   }
@@ -196,7 +196,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         Expanded(
           child: LoadView<List<Record>>(
             future: loading,
-            retry: () => setState(() => loading = findMatches()),
+            retry: () => setState(() { loading = findMatches(); }),
             builder: (profiles) {
               final values = profiles
                   .where(
@@ -217,7 +217,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       if (ref.read(storeProvider).catalogMore)
                         TextButton(
                           onPressed: () =>
-                              setState(() => loading = findMatches(more: true)),
+                              setState(() { loading = findMatches(more: true); }),
                           child: const AppText('Cargar más'),
                         ),
                       TextButton(

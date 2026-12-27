@@ -39,7 +39,7 @@ Para el emulador Android usar `--dart-define=EMULATOR_HOST=10.0.2.2`. Para telé
 | HU01 | Registro, login, recuperación, **verificación de correo** (app y reglas), sesión Firebase, roles y guardias | Flujo Android y persistencia tras matar proceso |
 | HU02 | Editor, resumen 300, 1–15 tecnologías, GitHub, contactos privados por defecto | Latencia del catálogo en red real |
 | HU03 | Crear/editar/eliminar, cuatro categorías, artículo, límites 80/500 y 20 slots | Usabilidad y concurrencia entre dispositivos |
-| HU04 | Permiso cámara, galería, recorte cuadrado, compresión <=1 MB, preview/progreso | Cámara/galería físicas y permisos iOS |
+| HU04 | Permiso cámara, galería, recorte cuadrado, compresión <=1 MB, preview/progreso. Sin Storage: avatar de 256 px (<=40 KB) guardado en el perfil | Cámara/galería físicas y permisos iOS |
 | HU05 | Debounce 300 ms, filtros combinados, paginación remota de 20, estado vacío | Volumen y rendimiento en dispositivo |
 | HU06 | Perfil, contacto mailto/tel por privacidad y reportes | Apps de correo/marcador físicas |
 | HU07 | Caché pública acotada a 50, cola Hive por UID, reintento periódico y versiones | Reconexión y conflictos multi-dispositivo bajo carga |

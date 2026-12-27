@@ -125,7 +125,7 @@ class _ProjectEditPageState extends ConsumerState<ProjectEditPage> {
     title: widget.id == null ? 'Nuevo proyecto' : 'Editar proyecto',
     child: LoadView<void>(
       future: loading,
-      retry: () => setState(() => loading = load()),
+      retry: () => setState(() { loading = load(); }),
       builder: (_) => ListView(
         padding: const EdgeInsets.all(24),
         children: [

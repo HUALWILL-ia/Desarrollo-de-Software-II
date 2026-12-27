@@ -90,7 +90,7 @@ class _AdminPageState extends ConsumerState<AdminPage> {
       await batch.commit();
       if (mounted) {
         notice(context, 'Acción registrada');
-        setState(() => loading = load());
+        setState(() { loading = load(); });
       }
     } catch (_) {
       if (mounted) {
@@ -129,13 +129,13 @@ class _AdminPageState extends ConsumerState<AdminPage> {
             decoration: const InputDecoration(
               labelText: 'Buscar por nombre o correo',
             ),
-            onChanged: (v) => setState(() => query = v.toLowerCase()),
+            onChanged: (v) => setState(() { query = v.toLowerCase(); }),
           ),
         ),
         Expanded(
           child: LoadView<List<Record>>(
             future: loading,
-            retry: () => setState(() => loading = load()),
+            retry: () => setState(() { loading = load(); }),
             builder: (items) {
               final values = items
                   .where(

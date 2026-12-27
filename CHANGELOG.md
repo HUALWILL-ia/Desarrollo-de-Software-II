@@ -1,5 +1,10 @@
 # Changelog
 
+## Foto de perfil sin Storage
+- Cloud Storage exige el plan Blaze: el avatar (256 × 256, JPEG de 40 KB o menos) se guarda como data URI en `profiles/{uid}.photo`.
+- `photoValid()` en las reglas limita el campo a 60 000 caracteres y al formato `data:image/jpeg;base64`.
+- `ProfileAvatar` muestra la foto guardada, una URL antigua o las iniciales.
+
 ## Firebase real y verificación de correo
 - Proyecto Firebase `llankay-6a7c9` (plan Spark) y applicationId `pe.edu.unsaac.llankay`.
 - Configuración local `firebase.local.json` generada desde `google-services.json`; fuera del repositorio.

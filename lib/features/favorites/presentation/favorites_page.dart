@@ -61,7 +61,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     await store.cache('favorites', {'ids': after});
     await store.put('favorites', '${uid}_$id', {}, delete: true);
     if (!mounted) return;
-    setState(() => loading = load());
+    setState(() { loading = load(); });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const AppText('Perfil quitado'),
@@ -74,7 +74,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
               'profileId': id,
               'savedAt': DateTime.now().millisecondsSinceEpoch,
             });
-            if (mounted) setState(() => loading = load());
+            if (mounted) setState(() { loading = load(); });
           },
         ),
       ),
@@ -86,7 +86,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     title: 'Favoritos',
     child: LoadView<List<Record>>(
       future: loading,
-      retry: () => setState(() => loading = load()),
+      retry: () => setState(() { loading = load(); }),
       builder: (profiles) => profiles.isEmpty
           ? const Center(child: AppText('Aún no guardaste perfiles'))
           : ListView(
