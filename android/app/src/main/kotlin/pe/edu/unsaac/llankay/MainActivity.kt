@@ -1,4 +1,4 @@
-package com.example.ejemplos
+package pe.edu.unsaac.llankay
 
 import io.flutter.embedding.android.FlutterActivity
 

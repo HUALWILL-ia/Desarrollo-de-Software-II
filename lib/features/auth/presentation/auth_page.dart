@@ -1,3 +1,4 @@
+import '../../../core/config/backend.dart';
 import '../../../core/widgets/app_text.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -40,7 +41,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     }
     final auth = ref.read(authProvider);
     if (auth == null) {
-      setState(() => error = 'Firebase no configurado. No se enviaron datos.');
+      setState(() => error = Backend.problem);
       return;
     }
     setState(() {
@@ -242,10 +243,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                     ),
                   ),
                   if (ref.watch(authProvider) == null)
-                    const Text(
-                      'Entorno sin Firebase configurado',
-                      textAlign: TextAlign.center,
-                    ),
+                    Text(Backend.problem ?? '', textAlign: TextAlign.center),
                 ],
               ),
             ),

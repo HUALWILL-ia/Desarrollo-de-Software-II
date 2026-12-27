@@ -56,6 +56,12 @@ app.*.map.json
 *.keystore
 android/key.properties
 
+# Configuración Firebase del proyecto real (se comparte por canal privado)
+firebase.local.json
+google-services.json
+GoogleService-Info.plist
+lib/firebase_options.dart
+
 # Local tooling
 node_modules/
 *-debug.log
