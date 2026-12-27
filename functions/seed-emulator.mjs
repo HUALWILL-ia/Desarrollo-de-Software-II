@@ -8,7 +8,7 @@ initializeApp({projectId:'demo-llankay'});
 const auth=getAuth(),db=getFirestore();
 for(const [uid,role] of [['demo-student','student'],['demo-company','company'],['demo-admin','admin']]){
  const email=`${role}@example.invalid`;
- try{await auth.getUser(uid);}catch(e){if(e.code!=='auth/user-not-found')throw e;await auth.createUser({uid,email,password:'Synthetic123',displayName:`Demo ${role} (synthetic)`});}
+ try{await auth.getUser(uid);}catch(e){if(e.code!=='auth/user-not-found')throw e;await auth.createUser({uid,email,emailVerified:true,password:'Synthetic123',displayName:`Demo ${role} (synthetic)`});}
  if(role==='admin')await auth.setCustomUserClaims(uid,{role:'admin'});
  else if(!(await db.collection('users').doc(uid).get()).exists)await db.collection('users').doc(uid).set({name:`Demo ${role} (synthetic)`,role,createdAt:Date.now()});
 }

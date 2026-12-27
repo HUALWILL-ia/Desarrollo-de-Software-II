@@ -1,9 +1,14 @@
 enum UserRole { student, company, admin }
 
 class Session {
-  const Session(this.uid, this.role);
+  const Session(this.uid, this.role, {this.verified = true, this.email = ''});
   final String uid;
   final UserRole role;
+
+  /// `false` mientras el usuario no abra el enlace de verificación del correo.
+  /// Las reglas de Firestore también lo exigen, así que no basta con la UI.
+  final bool verified;
+  final String email;
 }
 
 abstract interface class AuthRepository {
@@ -17,6 +22,13 @@ abstract interface class AuthRepository {
   );
   Future<void> resetPassword(String email);
   Future<void> signOut();
+
+  /// Envía (o reenvía) el enlace de verificación al correo de la sesión.
+  Future<void> sendVerification();
+
+  /// Recarga el usuario desde Firebase. Devuelve `true` si ya verificó el
+  /// correo y, en ese caso, renueva el token para que las reglas lo vean.
+  Future<bool> checkVerification();
 }
 
 abstract final class AuthValidation {

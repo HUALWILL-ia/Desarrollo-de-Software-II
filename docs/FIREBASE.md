@@ -68,7 +68,28 @@ publica solo las reglas y los índices de Firestore. Cada cambio en
 `firestore.rules` se vuelve a publicar con el mismo comando, después de pasar
 las pruebas de reglas en el emulador.
 
-## 4. Cuenta de administrador
+## 4. Verificación de correo
+
+Al registrarse, la app envía un enlace de verificación (en español) y lleva a
+la pantalla **Verifica tu correo**. Esa pantalla comprueba cada 6 segundos si
+el usuario ya abrió el enlace, y tiene los botones «Ya verifiqué», «Reenviar
+correo» (con espera de 60 s) y «Usar otra cuenta».
+
+La verificación no depende solo de la interfaz. En `firestore.rules`, la
+función `verified()` exige `request.auth.token.email_verified == true` para:
+
+- crear o editar perfiles, contactos, proyectos, favoritos, reportes, sedes y
+  ofertas;
+- leer perfiles, proyectos y ofertas de **otros** usuarios.
+
+Sin verificar solo se puede crear el documento `users/{uid}` (lo necesita el
+registro) y leer los datos propios. El administrador queda exento porque su
+rol viene de un *claim* firmado.
+
+Para personalizar el correo: Authentication → Plantillas → Verificación de
+dirección de correo electrónico (nombre del remitente «Llank'ay»).
+
+## 5. Cuenta de administrador
 
 El rol `admin` no se elige en el registro: es un *custom claim* firmado por
 Firebase, y solo lo puede asignar el Admin SDK con una cuenta de servicio. El

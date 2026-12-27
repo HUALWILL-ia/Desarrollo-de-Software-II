@@ -1,5 +1,11 @@
 # Changelog
 
+## Firebase real y verificación de correo
+- Proyecto Firebase `llankay-6a7c9` (plan Spark) y applicationId `pe.edu.unsaac.llankay`.
+- Configuración local `firebase.local.json` generada desde `google-services.json`; fuera del repositorio.
+- Corrección de `jni`/`shared_preferences_android`, que impedía compilar para Android.
+- Verificación de correo obligatoria: pantalla `/verify` y función `verified()` en las reglas.
+
 ## Entrega compartida en main
 - Integración de HU01–HU11 en la versión principal por solicitud del usuario.
 - Actualización de la carpeta original y de las instrucciones para el compañero.
