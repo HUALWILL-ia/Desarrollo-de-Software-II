@@ -1,3 +1,5 @@
+import '../../../core/widgets/profile_avatar.dart';
+import 'profile_readiness.dart';
 import '../../../core/widgets/app_text.dart';
 
 import 'package:firebase_storage/firebase_storage.dart';
@@ -277,14 +279,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             if (p['status'] != 'active')
               const AppText('Tu perfil está suspendido u oculto'),
             Center(
-              child: CircleAvatar(
-                radius: 48,
-                backgroundImage: (p['photo'] as String? ?? '').isNotEmpty
-                    ? NetworkImage(p['photo'] as String)
-                    : null,
-                child: (p['photo'] as String? ?? '').isEmpty
-                    ? Text((p['name'] as String? ?? '?').characters.first)
-                    : null,
+              child: ProfileAvatar(
+                name: p['name'] as String? ?? '',
+                url: p['photo'] as String? ?? '',
               ),
             ),
             const SizedBox(height: 16),
@@ -299,6 +296,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               const Center(
                 child: Chip(label: AppText('Disponible para prácticas')),
               ),
+            if (own)
+              ProfileReadiness(profile: p, projectCount: result.$2.length),
             if (own) ...[
               TextButton(
                 onPressed: () => context.go('/student/profile/edit'),

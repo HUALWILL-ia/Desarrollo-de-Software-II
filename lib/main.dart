@@ -1,3 +1,4 @@
+import 'core/network/development_trust.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -16,6 +17,7 @@ import 'features/notifications/data/notification_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
+    await configureDevelopmentTrust();
     await Hive.initFlutter();
     await Backend.initialize();
     final box = await Hive.openBox<dynamic>('llankay_v1');
@@ -64,13 +66,7 @@ class LlankayApp extends ConsumerWidget {
         debugShowCheckedModeBanner: false,
         scaffoldMessengerKey: notifications?.messengerKey,
         theme: AppTheme.light,
-        darkTheme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: AppTheme.wine,
-            brightness: Brightness.dark,
-          ),
-          useMaterial3: true,
-        ),
+        darkTheme: AppTheme.dark,
         themeMode: prefs.theme,
         routerConfig: ref.watch(routerProvider),
         builder: (context, child) => MediaQuery(

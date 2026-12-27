@@ -1,4 +1,4 @@
-﻿# HU11 — Prácticas cercanas y ubicación de empresas
+# HU11 — Prácticas cercanas y ubicación de empresas
 
 ## Historia y rama
 Como estudiante quiero consultar prácticas próximas a una zona que elija, para encontrar oportunidades accesibles. Como empresa quiero guardar la ubicación de mi sede, publicar ofertas y cerrarlas cuando ya no busque practicantes.
@@ -52,3 +52,5 @@ Validar GPS/permisos/servicios desactivados en Android físico y render de tesel
 - `node --check functions/seed-emulator.mjs`: correcto.
 - `flutter build apk --debug`: APK generado correctamente con la opción nueva. No es un release firmado para distribución.
 - GPS físico, calidad real de teselas y plataformas Apple siguen pendientes; no se simularon como comprobados.
+
+La revisión posterior de diseño/GPS y el buscador Photon se documentan en [DISENO-Y-UBICACION](DISENO-Y-UBICACION.md).

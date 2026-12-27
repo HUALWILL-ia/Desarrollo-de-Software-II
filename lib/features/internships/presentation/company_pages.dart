@@ -107,7 +107,14 @@ class _CompanyLocationPageState extends ConsumerState<CompanyLocationPage> {
                 ? null
                 : () async {
                     final p = await choosePlace(context, initial: point);
-                    if (p != null && mounted) setState(() => point = p);
+                    if (p != null && mounted) {
+                      setState(() {
+                        point = p;
+                        if (address.text.trim().isEmpty) {
+                          address.text = p.address;
+                        }
+                      });
+                    }
                   },
             icon: const Icon(Icons.map_outlined),
             label: Text(
@@ -243,7 +250,12 @@ class _InternshipEditPageState extends ConsumerState<InternshipEditPage> {
       controller: c,
       maxLength: max,
       maxLines: lines,
-      decoration: InputDecoration(labelText: label),
+      decoration: InputDecoration(
+        labelText: label,
+        helperText: max == 1500
+            ? 'Incluye qu\u00e9 aprender\u00e1, requisitos y horario.'
+            : null,
+      ),
     ),
   );
   @override
@@ -279,7 +291,14 @@ class _InternshipEditPageState extends ConsumerState<InternshipEditPage> {
                   ? null
                   : () async {
                       final p = await choosePlace(context, initial: point);
-                      if (p != null && mounted) setState(() => point = p);
+                      if (p != null && mounted) {
+                        setState(() {
+                          point = p;
+                          if (address.text.trim().isEmpty) {
+                            address.text = p.address;
+                          }
+                        });
+                      }
                     },
               icon: const Icon(Icons.place_outlined),
               label: Text(

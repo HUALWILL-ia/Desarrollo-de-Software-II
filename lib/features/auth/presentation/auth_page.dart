@@ -86,7 +86,8 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
-      child: Center(
+      child: Align(
+        alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),
           child: SingleChildScrollView(
@@ -109,7 +110,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 48),
+                  const SizedBox(height: 36),
                   Text(
                     widget.register ? 'PASO 1 DE 2' : 'TU TALENTO, VISIBLE',
                     style: const TextStyle(letterSpacing: 2, fontSize: 11),

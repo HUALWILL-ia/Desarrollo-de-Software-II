@@ -1,3 +1,5 @@
+import '../../../core/widgets/profile_avatar.dart';
+import '../../../core/widgets/section_banner.dart';
 import '../../../core/widgets/app_text.dart';
 
 import 'dart:async';
@@ -216,7 +218,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                         TextButton(
                           onPressed: () =>
                               setState(() => loading = findMatches(more: true)),
-                          child: const AppText('Cargar m?s'),
+                          child: const AppText('Cargar más'),
                         ),
                       TextButton(
                         onPressed: clear,
@@ -229,6 +231,12 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               return ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 children: [
+                  const SectionBanner(
+                    eyebrow: 'Conecta con talento UNSAAC',
+                    title: 'Personas que crean soluciones',
+                    description: 'Explora proyectos y habilidades. Usa los filtros para encontrar perfiles que encajen con tu equipo.',
+                    icon: Icons.people_outline,
+                  ),
                   const Text(
                     'Talento destacado',
                     style: TextStyle(fontSize: 22),
@@ -237,8 +245,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                     Card(
                       child: ListTile(
                         contentPadding: const EdgeInsets.all(16),
-                        leading: CircleAvatar(
-                          child: Text((p['name'] as String).characters.first),
+                        leading: ProfileAvatar(
+                          name: p['name'] as String? ?? '',
+                          url: p['photo'] as String? ?? '',
+                          size: 52,
                         ),
                         title: Text(p['name'] as String),
                         subtitle: Column(

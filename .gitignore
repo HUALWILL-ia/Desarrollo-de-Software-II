@@ -60,3 +60,6 @@ android/key.properties
 node_modules/
 *-debug.log
 .firebase/
+
+# Certificados locales de desarrollo (no se distribuyen)
+dev-certs/

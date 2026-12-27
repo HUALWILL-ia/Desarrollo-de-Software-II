@@ -22,3 +22,9 @@
 - Sede privada de empresa y ofertas con ubicación de publicación, contacto, modalidades y cierre/reapertura.
 - GPS bajo permiso o selección en mapa, radio configurable y ubicación del estudiante solo en el dispositivo.
 - Reglas de propietario/coordenadas, pruebas de dominio/widgets/emulador y datos DEMO opcionales.
+
+## Diseño y ubicación — revisión UX
+- Nuevas superficies, tarjetas, cabeceras, navegación con etiquetas y guía de portafolio basada en contenido real.
+- Búsqueda/filtros de ofertas y mapa OpenStreetMap con búsqueda explícita mediante Photon.
+- Corrección de permisos GPS Android, proveedor GPS, límites de espera, caché reciente y alternativas sin permiso.
+- Pruebas unitarias de ubicación/API y prueba de integración Android reproducible.

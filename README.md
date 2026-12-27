@@ -91,3 +91,6 @@ Se crean únicamente en localhost: `student@example.invalid`, `company@example.i
 
 ## Prácticas cercanas (HU11)
 Las empresas guardan su sede y publican ofertas presenciales, híbridas o remotas. Los estudiantes eligen una zona o solicitan ubicación del dispositivo para consultar ofertas por distancia. Su origen no se publica. [Uso, privacidad y pruebas](docs/HU11-practicas-cercanas.md). El script de emuladores incluye una sede/oferta sintética identificada como DEMO.
+
+## Revisión de diseño y ubicación
+Se mantiene OpenStreetMap. El selector incorpora búsqueda explícita de direcciones con Photon, alternativas al GPS, mensajes de permisos y confirmación del punto elegido. Hay navegación con etiquetas, tema claro/oscuro más consistente y filtros de ofertas por texto/modalidad. Consulta [diagnóstico, APIs y pruebas](docs/DISENO-Y-UBICACION.md).

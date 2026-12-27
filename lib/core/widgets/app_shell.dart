@@ -67,49 +67,7 @@ class AppShell extends ConsumerWidget {
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            IconButton(
-              tooltip: 'Explorar',
-              icon: const Icon(Icons.search),
-              onPressed: () => context.go('/search'),
-            ),
-            if (role == UserRole.student || role == UserRole.company)
-              IconButton(
-                tooltip: role == UserRole.company
-                    ? 'Mis ofertas de pr\u00e1cticas'
-                    : 'Pr\u00e1cticas cercanas',
-                icon: const Icon(Icons.work_outline),
-                onPressed: () => context.go('/internships'),
-              ),
-            if (role == UserRole.student)
-              IconButton(
-                tooltip: 'Portafolio',
-                icon: const Icon(Icons.person_outline),
-                onPressed: () => context.go('/student/profile'),
-              ),
-            if (role == UserRole.company)
-              IconButton(
-                tooltip: 'Favoritos',
-                icon: const Icon(Icons.bookmark_outline),
-                onPressed: () => context.go('/favorites'),
-              ),
-            if (role == UserRole.admin)
-              IconButton(
-                tooltip: 'Moderación',
-                icon: const Icon(Icons.admin_panel_settings_outlined),
-                onPressed: () => context.go('/admin'),
-              ),
-            IconButton(
-              tooltip: 'Ajustes',
-              icon: const Icon(Icons.settings_outlined),
-              onPressed: () => context.go('/settings'),
-            ),
-          ],
-        ),
-      ),
+      bottomNavigationBar: _Navigation(role: role),
     );
   }
 }
@@ -167,4 +125,43 @@ class LoadView<T> extends StatelessWidget {
       return builder(snapshot.data as T);
     },
   );
+}
+
+class _Navigation extends StatelessWidget {
+  const _Navigation({required this.role});
+  final UserRole? role;
+  @override
+  Widget build(BuildContext context) {
+    final items = <(String, String, IconData)>[
+      ('/search', 'Explorar', Icons.search),
+      if (role == UserRole.student || role == UserRole.company)
+        (
+          '/internships',
+          role == UserRole.company ? 'Ofertas' : 'Prácticas',
+          Icons.work_outline,
+        ),
+      if (role == UserRole.student)
+        ('/student/profile', 'Portafolio', Icons.person_outline),
+      if (role == UserRole.company)
+        ('/favorites', 'Favoritos', Icons.bookmark_outline),
+      if (role == UserRole.admin)
+        ('/admin', 'Panel', Icons.admin_panel_settings_outlined),
+      ('/settings', 'Ajustes', Icons.settings_outlined),
+    ];
+    final path = GoRouterState.of(context).uri.path;
+    var index = items.indexWhere(
+      (i) =>
+          path == i.$1 ||
+          (i.$1 == '/internships' && path.startsWith('/company/')) ||
+          (i.$1 == '/student/profile' && path.startsWith('/student/')),
+    );
+    if (index < 0) index = 0;
+    return NavigationBar(
+      selectedIndex: index,
+      onDestinationSelected: (i) => context.go(items[i].$1),
+      destinations: items
+          .map((i) => NavigationDestination(icon: Icon(i.$3), label: i.$2))
+          .toList(),
+    );
+  }
 }

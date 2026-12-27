@@ -1,3 +1,7 @@
+import '../../../core/widgets/section_banner.dart';
+import '../domain/offer_search.dart';
+import 'location_help.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +24,14 @@ class InternshipsPage extends ConsumerStatefulWidget {
 class _InternshipsPageState extends ConsumerState<InternshipsPage> {
   late Future<OffersResult> loading;
   Place? origin;
+  final offerQuery = TextEditingController();
+  String? selectedMode;
+  @override
+  void dispose() {
+    offerQuery.dispose();
+    super.dispose();
+  }
+
   double radius = 10;
   bool remote = true, remember = false, locating = false;
   String? locationError;
@@ -58,7 +70,11 @@ class _InternshipsPageState extends ConsumerState<InternshipsPage> {
     } catch (e) {
       if (mounted) {
         setState(
-          () => locationError = e is StateError ? e.message.toString() : 'No se pudo obtener ubicación. Puedes elegir una zona en el mapa.',
+          () => locationError = e is LocationFailure
+              ? e.message
+              : e is StateError
+              ? e.message.toString()
+              : 'No se pudo obtener ubicación. Puedes elegir una zona en el mapa.',
         );
       }
     } finally {
@@ -117,6 +133,58 @@ class _InternshipsPageState extends ConsumerState<InternshipsPage> {
     child: SingleChildScrollView(
       child: Column(
         children: [
+          SectionBanner(
+            eyebrow: employer
+                ? 'Conecta con nuevos talentos'
+                : 'Tu siguiente paso profesional',
+            title: employer
+                ? 'Publica una oportunidad'
+                : 'Encuentra tu primera práctica',
+            description: employer
+                ? 'Comparte oportunidades con condiciones claras y una ubicación fácil de encontrar.'
+                : 'Explora oportunidades cerca de tu zona. Puedes buscar una dirección sin compartir tu GPS.',
+            icon: Icons.work_outline,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+            child: TextField(
+              controller: offerQuery,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                hintText: 'Buscar por puesto, empresa o habilidad',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: offerQuery.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Limpiar búsqueda',
+                        onPressed: () {
+                          offerQuery.clear();
+                          setState(() {});
+                        },
+                        icon: const Icon(Icons.close),
+                      ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final m in <String?>[null, ...Internship.modes])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(m ?? 'Todas'),
+                        selected: selectedMode == m,
+                        onSelected: (_) => setState(() => selectedMode = m),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
           if (employer)
             Padding(
               padding: const EdgeInsets.all(16),
@@ -171,13 +239,12 @@ class _InternshipsPageState extends ConsumerState<InternshipsPage> {
                     ],
                   ),
                   if (locationError != null)
-                    Text(
-                      locationError!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
+                    LocationHelp(message: locationError!),
                   if (origin != null) ...[
+                    Text(
+                      origin!.address,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     const Text(
                       'Zona seleccionada · distancias aproximadas en línea recta',
                     ),
@@ -243,10 +310,22 @@ class _InternshipsPageState extends ConsumerState<InternshipsPage> {
             future: loading,
             retry: () => setState(() => loading = load()),
             builder: (result) {
+              final filtered = result.offers
+                  .where(
+                    (o) =>
+                        (selectedMode == null || o.mode == selectedMode) &&
+                        matchesOfferText(
+                          offerQuery.text,
+                          o.company,
+                          o.title,
+                          o.description,
+                        ),
+                  )
+                  .toList();
               final matches = employer
-                  ? result.offers.map((o) => NearbyInternship(o, null)).toList()
+                  ? filtered.map((o) => NearbyInternship(o, null)).toList()
                   : nearbyInternships(
-                      result.offers,
+                      filtered,
                       origin,
                       radius,
                       includeRemote: remote,
@@ -256,6 +335,13 @@ class _InternshipsPageState extends ConsumerState<InternshipsPage> {
                 physics: const NeverScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                 children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      '${matches.length} oportunidades${employer ? ' publicadas' : ' encontradas'}',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
                   if (result.cached)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
