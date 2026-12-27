@@ -4,7 +4,7 @@
 Se revisó el PDF original (incluido en esta carpeta) y las diez capturas suministradas. Base: 686c396. La implementación original no era solo estática: tenía SQLite, proyectos, certificaciones, perfil y cámara. Se preservó como entrada legacy, sin migrar automáticamente sus ejemplos a usuarios Firebase.
 
 ## Alcance de esta sesión
-Los módulos de las diez historias tienen implementación local y rutas conectadas. El trabajo está en la rama local de integración `feature/integracion-local-HU01-HU10`. No se ejecutó push, PR, fusión ni despliegue. Las ramas por historia y PR revisables no se presentan como terminados: se debe separar la integración después de su revisión, no fabricar diez ramas idénticas o vacías.
+Los módulos de las diez historias tienen implementación y rutas conectadas. La base se conserva en `feature/integracion-local-HU01-HU10` y HU11 tiene su propia rama. Después de la validación local, el usuario autorizó publicar e integrar la entrega completa en `main`, que es ahora la versión compartida del equipo. También se actualizó la carpeta original. No se desplegó Firebase ni se crearon PR. Las historias iniciales no se presentan como desarrolladas retrospectivamente en ramas individuales.
 
 ## Matriz de implementación y revisión
 | HU | Código principal | Verificación automatizada actual | Pendiente manual/externo |
@@ -55,7 +55,7 @@ La cobertura no equivale a aprobar todos los criterios de aceptación. En partic
 Cinco sprints de dos semanas; Backlog → Por hacer → En curso → En revisión → Hecho; WIP máximo dos tareas por persona. No marcar Hecho sin revisión del compañero, prueba asociada y aceptación real. Sprints 1–2: análisis/fundamentos; 3: HU01; 4: HU02/03/04/05/06; 5: HU07/08/09/10 e integración. El código adelantado no sustituye la revisión ni las pruebas de campo.
 
 ## Para el compañero
-Ejecutar los comandos del README. Revisar primero reglas/privacidad y la cola, después flujos y adaptación móvil. Probar con dos estudiantes, una empresa y un admin sintéticos. Revisar qué textos faltan en el glosario y comprobar lector de pantalla, contraste y texto grande. Para uso real faltan configuración Firebase autorizada, despliegue explícito, keystore release y prueba de usabilidad con cinco personas. No subir nada a GitHub hasta que el usuario lo autorice nuevamente.
+Clonar o actualizar `main` y ejecutar los comandos del README. Revisar primero reglas/privacidad y la cola, después flujos y adaptación móvil. Probar con dos estudiantes, una empresa y un admin sintéticos. Revisar qué textos faltan en el glosario y comprobar lector de pantalla, contraste y texto grande. Para uso real faltan configuración Firebase autorizada, despliegue explícito, keystore release y prueba de usabilidad con cinco personas. Las siguientes funcionalidades deben mantener sus propias ramas y revisiones; publicar código no equivale a desplegar el backend.
 
 ## Cobertura de esta ejecucion
 LCOV: 613/1412 lineas ejecutadas (43.4%). La cobertura global sigue siendo parcial; no sustituye pruebas de dispositivo, rendimiento y FCM.

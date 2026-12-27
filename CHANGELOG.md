@@ -1,5 +1,10 @@
 # Changelog
 
+## Entrega compartida en main
+- Integración de HU01–HU11 en la versión principal por solicitud del usuario.
+- Actualización de la carpeta original y de las instrucciones para el compañero.
+- Sin despliegue Firebase ni cambios en los pendientes de validación de producción.
+
 ## Incremento local HU01–HU10 — 2026-12-26
 - Registro/login/reset con Firebase, roles públicos inmutables y administrador por claim.
 - Portafolio con contactos privados, proyectos con categorías e investigación, foto con recorte/compresión y permisos.

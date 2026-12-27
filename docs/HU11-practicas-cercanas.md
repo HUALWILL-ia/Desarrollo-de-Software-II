@@ -3,7 +3,7 @@
 ## Historia y rama
 Como estudiante quiero consultar prácticas próximas a una zona que elija, para encontrar oportunidades accesibles. Como empresa quiero guardar la ubicación de mi sede, publicar ofertas y cerrarlas cuando ya no busque practicantes.
 
-Rama individual: `feature/HU11-practicas-cercanas`, derivada de la integración local HU01–HU10. No cambia retrospectivamente la organización de esas historias. Publicación de ramas autorizada por el usuario; no hay autorización de fusión a main ni de despliegue Firebase.
+Rama individual: `feature/HU11-practicas-cercanas`, derivada de la integración local HU01–HU10. No cambia retrospectivamente la organización de esas historias. El usuario autorizó posteriormente publicar e integrar la versión completa en `main` para compartirla con su compañero. No se ha autorizado ni ejecutado un despliegue Firebase.
 
 ## Uso
 1. Empresa: abrir **Mis ofertas de prácticas** en la barra inferior → **Ubicación de mi empresa**. Introducir nombre y dirección; elegir un punto en el mapa o solicitar ubicación del dispositivo; guardar.

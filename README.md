@@ -3,7 +3,7 @@
 Aplicación Flutter de portafolios UNSAAC para vincular estudiantes con empresas de Cusco.
 
 ## Estado y alcance
-Se implementaron localmente los módulos HU01–HU10, sin subirlos a GitHub ni desplegar Firebase. Hay pruebas Flutter, pruebas de reglas Firestore y pruebas de Auth/Storage en emuladores. La entrega aún requiere revisión funcional en dispositivo, revisión lingüística del quechua y validación FCM real. No es una certificación de todos los criterios de aceptación.
+La versión compartida en `main` incluye los módulos HU01–HU10 y HU11 (prácticas cercanas). Hay pruebas Flutter, pruebas de reglas Firestore y pruebas de Auth/Storage en emuladores. Firebase real no se ha desplegado. La entrega aún requiere revisión funcional en dispositivo, revisión lingüística del quechua y validación FCM real. No es una certificación de todos los criterios de aceptación.
 
 ## Tecnologías y requisitos
 Flutter 3.47.5 / Dart 3.13.4; Riverpod, go_router, Firebase Auth/Firestore/Storage/Messaging, Hive, image_picker, permission_handler, image y url_launcher. Versiones exactas en pubspec.lock. Android compileSdk 37, JDK 21+ compatible con Gradle 9.3.1. Windows necesita Modo de desarrollador para enlaces simbólicos de plugins. Node 22+ para Functions; Firebase CLI y Java 21+ para emuladores.
@@ -15,7 +15,7 @@ cd Desarrollo-de-Software-II
 flutter pub get
 flutter run -d chrome
 ```
-Los cambios de esta sesión solo existen en el worktree local: aún no se pueden obtener con un clon remoto. Sin Firebase configurado, el login se muestra y explica la ausencia de backend; no simula cuentas ni éxito de operaciones.
+El proyecto actualizado se obtiene clonando el repositorio, en su rama predeterminada `main`. Si ya tienes una copia, guarda primero tus cambios y actualiza con `git pull --ff-only origin main` desde esa rama. Sin Firebase configurado, el login se muestra y explica la ausencia de backend; no simula cuentas ni éxito de operaciones.
 
 ## Firebase real
 Registrar el identificador Android actual `com.example.ejemplos` en un proyecto propio, habilitar correo/contraseña en Authentication, Firestore y Storage. No publicar cuentas de servicio, keystores ni contraseñas. La configuración se suministra mediante --dart-define, no mediante un .env cargado automáticamente.
@@ -79,7 +79,7 @@ Las pruebas Firebase REST usan solo localhost y demo-llankay; borran los documen
 Hay disparadores para favorito nuevo y cambio de estado del perfil. Requieren despliegue autorizado de Functions/FCM, configuración del proyecto y dispositivo compatible; escribir los archivos no los activa. Functions usa dependencias fijadas con lockfile. No se almacenan credenciales en el repositorio.
 
 ## Git y contribución
-Se mantiene main sin cambios. La integración actual está en `feature/integracion-local-HU01-HU10`, como base del avance anterior. La ampliación HU11 tiene rama individual y se prepara para publicación autorizada, sin fusionar a main. No se crearon diez ramas vacías como sustituto de implementación. La separación en PR por historia se hará después de revisar la integración local. [CONTRIBUTING](CONTRIBUTING.md) explica cómo incorporar nuevas funcionalidades, ejecutar pruebas y preparar revisiones. Ninguna fusión está autorizada automáticamente.
+La entrega completa se integró en `main` por solicitud del usuario, para que el compañero trabaje sobre la versión compartida. Se conservan las ramas históricas `feature/integracion-local-HU01-HU10` y `feature/HU11-practicas-cercanas`; esto no implica que HU01–HU10 se hayan desarrollado en ramas individuales. Para nuevos cambios, crear una rama de funcionalidad desde una base actualizada y preparar su revisión según [CONTRIBUTING](CONTRIBUTING.md). Esta integración no autoriza automáticamente futuras fusiones ni despliegues.
 
 ### Cuentas de prueba locales
 Con los emuladores activos:
