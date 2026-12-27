@@ -28,3 +28,8 @@
 - Búsqueda/filtros de ofertas y mapa OpenStreetMap con búsqueda explícita mediante Photon.
 - Corrección de permisos GPS Android, proveedor GPS, límites de espera, caché reciente y alternativas sin permiso.
 - Pruebas unitarias de ubicación/API y prueba de integración Android reproducible.
+
+## Corrección de textos UTF-8
+- Corrección de mensajes con caracteres sustituidos y tildes de los permisos de iOS.
+- Configuración UTF-8 del editor y prueba de regresión para tildes, ñ y textos dañados.
+- Sin cambios de configuración, credenciales, reglas ni despliegue Firebase; lo continúa el compañero responsable.

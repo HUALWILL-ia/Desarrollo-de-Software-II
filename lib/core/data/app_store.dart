@@ -219,7 +219,7 @@ class AppStore extends ChangeNotifier {
       offline = e.code != 'permission-denied';
       syncError = e.code == 'permission-denied'
           ? 'Acceso denegado al sincronizar. Revisa permisos o estado del perfil.'
-          : 'No se pudo sincronizar. Reintenta con conexi?n.';
+          : 'No se pudo sincronizar. Reintenta con conexión.';
     } catch (e) {
       offline = true;
       syncError = 'No se pudo sincronizar. Los cambios siguen guardados en este dispositivo.';

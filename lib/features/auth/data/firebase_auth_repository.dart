@@ -27,7 +27,7 @@ class FirebaseAuthRepository implements AuthRepository {
         final role = switch (account.data()?['role']) {
           'company' => UserRole.company,
           'student' => UserRole.student,
-          _ => throw StateError('Cuenta sin rol v?lido'),
+          _ => throw StateError('Cuenta sin rol válido'),
         };
         return Session(user.uid, role);
       });

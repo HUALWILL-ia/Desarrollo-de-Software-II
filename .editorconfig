@@ -1,0 +1,5 @@
+root = true
+
+[*.{dart,md,json,yaml,yml,xml,html,js,mjs,plist,arb}]
+charset = utf-8
+insert_final_newline = true
