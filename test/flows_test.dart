@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:ejemplos/main.dart';
-import 'package:ejemplos/core/data/app_store.dart';
-import 'package:ejemplos/features/auth/domain/auth_repository.dart';
-import 'package:ejemplos/features/auth/presentation/providers.dart';
-import 'package:ejemplos/features/portfolio/presentation/providers.dart';
-import 'package:ejemplos/features/settings/presentation/settings_page.dart';
+import 'package:llankay/main.dart';
+import 'package:llankay/core/data/app_store.dart';
+import 'package:llankay/features/auth/domain/auth_repository.dart';
+import 'package:llankay/features/auth/presentation/providers.dart';
+import 'package:llankay/features/portfolio/presentation/providers.dart';
+import 'package:llankay/features/settings/presentation/settings_page.dart';
 
 class MemoryBox implements Box<dynamic> {
   final memory = <dynamic, dynamic>{};
@@ -56,6 +56,11 @@ void main() {
           child: const LlankayApp(),
         ),
       );
+      await tester.pumpAndSettle();
+      // Al iniciar sesión el estudiante llega a su portafolio; si aún no
+      // existe, la pantalla ofrece crearlo.
+      expect(find.text('Aún no hay un portafolio'), findsOneWidget);
+      await tester.tap(find.text('Crear portafolio'));
       await tester.pumpAndSettle();
       final fields = find.byType(TextFormField);
       await tester.enterText(fields.at(0), 'Estudiante Sintético');

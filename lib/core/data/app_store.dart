@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hive/hive.dart';
 
+import '../../features/notifications/domain/app_notice.dart';
 import '../../features/portfolio/domain/portfolio.dart';
 
 /// User-scoped durable outbox. Public profile cache is bounded to 50 entries.
@@ -25,6 +26,12 @@ class AppStore extends ChangeNotifier {
   final List<Record> catalog = [];
   int catalogEpoch = 0;
   String? get uid => auth?.currentUser?.uid;
+
+  /// Nombre con el que se firman los avisos (el del registro).
+  String senderName() {
+    final name = auth?.currentUser?.displayName?.trim() ?? '';
+    return name.isEmpty ? 'Una empresa' : name;
+  }
   List<Record> get cachedProfiles => List<Record>.from(
     (box.get('profiles', defaultValue: <dynamic>[]) as List).map(
       (v) => Map<String, dynamic>.from(v as Map),
@@ -187,7 +194,11 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> sync() async {
-    if (syncing || db == null || uid == null || _inBackground) return;
+    // Sin correo verificado las reglas rechazan todo: no tiene sentido intentar.
+    final verified = auth?.currentUser?.emailVerified ?? false;
+    if (syncing || db == null || uid == null || !verified || _inBackground) {
+      return;
+    }
     syncing = true;
     try {
       if (pending == 0) {
@@ -202,15 +213,37 @@ class AppStore extends ChangeNotifier {
         final target = db!
             .collection(operation['collection'] as String)
             .doc(operation['id'] as String);
+        // Fase 5: al guardar un perfil en favoritos se avisa al estudiante,
+        // una sola vez por empresa y perfil (id determinista f_empresa_perfil).
+        final favorite =
+            operation['collection'] == 'favorites' &&
+            operation['delete'] != true;
+        final noticeRef = favorite
+            ? db!.collection('notifications').doc('f_${operation['id']}')
+            : null;
         await db!
             .runTransaction((transaction) async {
               final current = await transaction.get(target);
+              final notified = noticeRef == null
+                  ? true
+                  : (await transaction.get(noticeRef)).exists;
               final decision = resolvePending(current.data(), operation);
               if (decision != null) {
                 if (decision.delete) {
                   transaction.delete(target);
                 } else {
                   transaction.set(target, decision.data);
+                  if (!notified && decision.data['deleted'] != true) {
+                    transaction.set(
+                      noticeRef,
+                      favoriteNoticeData(
+                        companyId: uid!,
+                        companyName: senderName(),
+                        profileId: decision.data['profileId'] as String,
+                        createdAt: operation['updatedAt'] as int,
+                      ),
+                    );
+                  }
                 }
               }
             })

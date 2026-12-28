@@ -44,4 +44,32 @@ abstract final class AuthValidation {
         ? null
         : 'La contraseña no cumple los requisitos';
   }
+
+  /// Requisitos de la contraseña con su estado, para mostrarlos en vivo.
+  static List<(String, bool)> passwordChecks(String text) => [
+    ('8 caracteres o más', text.length >= 8),
+    ('Una mayúscula', RegExp('[A-Z]').hasMatch(text)),
+    ('Un número', RegExp('[0-9]').hasMatch(text)),
+  ];
+
+  /// La confirmación debe coincidir exactamente con la contraseña.
+  static String? confirmation(String? value, String password) {
+    if (value == null || value.isEmpty) return 'Repite tu contraseña';
+    return value == password ? null : 'Las contraseñas no coinciden';
+  }
+
+  /// Mensaje en español para los códigos de Firebase Auth.
+  static String authError(String code) => switch (code) {
+    'invalid-credential' ||
+    'wrong-password' ||
+    'user-not-found' ||
+    'INVALID_LOGIN_CREDENTIALS' => 'Correo o contraseña incorrectos',
+    'invalid-email' => 'Correo no válido',
+    'user-disabled' => 'Esta cuenta está deshabilitada',
+    'email-already-in-use' => 'Este correo ya tiene una cuenta',
+    'weak-password' => 'La contraseña no cumple los requisitos',
+    'network-request-failed' => 'Necesitas conexión para esta acción',
+    'too-many-requests' => 'Demasiados intentos. Intenta más tarde.',
+    _ => 'No se pudo completar la operación. Comprueba tus datos.',
+  };
 }

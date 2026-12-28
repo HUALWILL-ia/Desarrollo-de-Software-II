@@ -1,6 +1,6 @@
-import 'package:ejemplos/features/auth/domain/auth_repository.dart';
-import 'package:ejemplos/features/auth/presentation/providers.dart';
-import 'package:ejemplos/features/auth/presentation/verify_email_page.dart';
+import 'package:llankay/features/auth/domain/auth_repository.dart';
+import 'package:llankay/features/auth/presentation/providers.dart';
+import 'package:llankay/features/auth/presentation/verify_email_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +51,16 @@ void main() {
       );
       expect(
         redirectFor(const Session('c', UserRole.company), '/verify'),
+        '/search',
+      );
+    });
+
+    test('al iniciar sesión, el estudiante entra a su portafolio', () {
+      const student = Session('s', UserRole.student);
+      expect(redirectFor(student, '/login'), '/student/profile');
+      expect(redirectFor(student, '/register'), '/student/profile');
+      expect(
+        redirectFor(const Session('c', UserRole.company), '/login'),
         '/search',
       );
     });

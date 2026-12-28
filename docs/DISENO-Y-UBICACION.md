@@ -34,8 +34,8 @@ Solo se envía el texto que la persona busca (sin adjuntar su GPS); se usa un se
 flutter analyze
 flutter test --coverage
 # Prueba de dispositivo Android con permisos ya concedidos y señal de prueba en Cusco:
-adb shell pm grant com.example.ejemplos android.permission.ACCESS_FINE_LOCATION
-adb shell pm grant com.example.ejemplos android.permission.ACCESS_COARSE_LOCATION
+adb shell pm grant pe.edu.unsaac.llankay android.permission.ACCESS_FINE_LOCATION
+adb shell pm grant pe.edu.unsaac.llankay android.permission.ACCESS_COARSE_LOCATION
 adb emu geo fix -71.9675 -13.5319
 flutter test integration_test/location_device_test.dart -d emulator-5554 --timeout 2m
 ```
@@ -51,7 +51,7 @@ Se añadió una opción explícita de depuración: `DEV_CA_FILE`, que solo se ac
 
 Para esta prueba se exportó temporalmente la raíz pública de la cadena HTTPS validada por Windows, se copió a los archivos privados de la app del emulador con `adb run-as` y se ejecutó:
 ```sh
-flutter test integration_test/location_device_test.dart -d emulator-5554 --timeout 2m --dart-define=DEV_CA_FILE=/data/user/0/com.example.ejemplos/files/preview-root.pem
+flutter test integration_test/location_device_test.dart -d emulator-5554 --timeout 2m --dart-define=DEV_CA_FILE=/data/user/0/pe.edu.unsaac.llankay/files/preview-root.pem
 ```
 El runner elimina la app después de las pruebas, por lo que la configuración de certificado/permisos debe prepararse al instalar el APK de pruebas (el setup espera hasta 30 segundos por el fichero). En una red sin inspección HTTPS no se necesita esta opción.
 

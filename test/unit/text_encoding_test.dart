@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:ejemplos/main.dart';
-import 'package:ejemplos/features/settings/presentation/settings_page.dart';
+import 'package:llankay/main.dart';
+import 'package:llankay/features/settings/presentation/settings_page.dart';
 
 void main() {
   test('Textos de aplicación en UTF-8 sin caracteres dañados', () {

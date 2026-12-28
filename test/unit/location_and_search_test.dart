@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:ejemplos/features/internships/data/location_service.dart';
-import 'package:ejemplos/features/internships/data/place_search_service.dart';
-import 'package:ejemplos/features/internships/domain/offer_search.dart';
+import 'package:llankay/features/internships/data/location_service.dart';
+import 'package:llankay/features/internships/data/place_search_service.dart';
+import 'package:llankay/features/internships/domain/offer_search.dart';
 
 class FakeGeo extends GeolocatorPlatform {
   bool enabled = true;

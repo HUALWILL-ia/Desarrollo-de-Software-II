@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:ejemplos/core/data/sync_policy.dart';
+import 'package:llankay/core/data/sync_policy.dart';
 
 import 'dart:typed_data';
 
@@ -9,14 +9,14 @@ import 'package:hive/hive.dart';
 import 'package:image/image.dart' as img;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
-import 'package:ejemplos/core/data/app_store.dart';
-import 'package:ejemplos/features/portfolio/domain/portfolio.dart';
-import 'package:ejemplos/features/portfolio/domain/photo.dart';
-import 'package:ejemplos/features/settings/presentation/settings_page.dart';
-import 'package:ejemplos/core/widgets/app_text.dart';
-import 'package:ejemplos/features/portfolio/domain/contact.dart';
-import 'package:ejemplos/features/auth/domain/auth_repository.dart';
-import 'package:ejemplos/features/auth/presentation/providers.dart';
+import 'package:llankay/core/data/app_store.dart';
+import 'package:llankay/features/portfolio/domain/portfolio.dart';
+import 'package:llankay/features/portfolio/domain/photo.dart';
+import 'package:llankay/features/settings/presentation/settings_page.dart';
+import 'package:llankay/core/widgets/app_text.dart';
+import 'package:llankay/features/portfolio/domain/contact.dart';
+import 'package:llankay/features/auth/domain/auth_repository.dart';
+import 'package:llankay/features/auth/presentation/providers.dart';
 
 class LocalStore extends AppStore {
   LocalStore(Box<dynamic> box) : super(box, null, null);

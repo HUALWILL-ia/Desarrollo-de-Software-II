@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/providers.dart';
 import '../../features/portfolio/presentation/providers.dart';
 import '../../features/auth/domain/auth_repository.dart';
+import '../../features/notifications/presentation/notifications_page.dart';
 
 class AppShell extends ConsumerWidget {
   const AppShell({
@@ -23,7 +24,10 @@ class AppShell extends ConsumerWidget {
     final store = ref.watch(storeProvider);
     final role = ref.watch(sessionProvider).asData?.value?.role;
     return Scaffold(
-      appBar: AppBar(title: AppText(title), actions: actions),
+      appBar: AppBar(
+        title: AppText(title),
+        actions: [...?actions, const NotificationBell()],
+      ),
       body: Column(
         children: [
           ListenableBuilder(

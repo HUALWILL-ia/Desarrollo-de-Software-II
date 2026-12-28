@@ -14,6 +14,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/utils/dates.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../comments/presentation/comments_sheet.dart';
 import '../../auth/domain/auth_repository.dart';
@@ -402,16 +403,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       // Fase 4: comentarios de estudiantes y empresas.
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          onPressed: () => showComments(
-                            context,
-                            projectId: project['id'] as String,
-                            projectOwnerId:
-                                project['ownerId'] as String? ?? uid,
-                            projectTitle: project['title'] as String? ?? '',
-                          ),
-                          icon: const Icon(Icons.forum_outlined),
-                          label: const Text('Comentarios'),
+                        child: CommentsButton(
+                          key: ValueKey('comments-${project['id']}'),
+                          projectId: project['id'] as String,
+                          projectOwnerId: project['ownerId'] as String? ?? uid,
+                          projectTitle: project['title'] as String? ?? '',
                         ),
                       ),
                       for (final field in ['url', 'article'])
@@ -469,7 +465,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               ),
             if (p['updatedAt'] is int)
               Text(
-                'Última actualización: ${DateTime.fromMillisecondsSinceEpoch(p['updatedAt'] as int)}',
+                'Última actualización: ${dateTime(p['updatedAt'] as int)}',
                 style: const TextStyle(fontSize: 12),
               ),
           ],

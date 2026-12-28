@@ -28,6 +28,57 @@ Future<void> showComments(
   ),
 );
 
+/// Botón «Comentarios (n)» de cada proyecto. El número se consulta una vez y
+/// se actualiza al cerrar la hoja.
+class CommentsButton extends ConsumerStatefulWidget {
+  const CommentsButton({
+    super.key,
+    required this.projectId,
+    required this.projectOwnerId,
+    required this.projectTitle,
+  });
+  final String projectId, projectOwnerId, projectTitle;
+
+  @override
+  ConsumerState<CommentsButton> createState() => _CommentsButtonState();
+}
+
+class _CommentsButtonState extends ConsumerState<CommentsButton> {
+  Future<int>? _count;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  // Cuerpo con llaves: con «=>» devolvería el Future y setState lo rechaza.
+  void _refresh() {
+    _count = ref.read(commentsProvider)?.count(widget.projectId);
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<int>(
+    future: _count,
+    builder: (context, snapshot) {
+      final n = snapshot.data;
+      return TextButton.icon(
+        onPressed: () async {
+          await showComments(
+            context,
+            projectId: widget.projectId,
+            projectOwnerId: widget.projectOwnerId,
+            projectTitle: widget.projectTitle,
+          );
+          if (mounted) setState(_refresh);
+        },
+        icon: const Icon(Icons.forum_outlined),
+        label: Text(n == null || n == 0 ? 'Comentarios' : 'Comentarios ($n)'),
+      );
+    },
+  );
+}
+
 /// Lista en tiempo real y caja para escribir.
 ///
 /// - Estudiantes y empresas verificados pueden comentar (también el dueño,
@@ -251,7 +302,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                         ),
                       IconButton.filled(
                         tooltip: 'Publicar',
-                        onPressed: _sending ? null : () => _send(session!),
+                        onPressed: _sending ? null : () => _send(session),
                         icon: _sending
                             ? const SizedBox(
                                 width: 18,

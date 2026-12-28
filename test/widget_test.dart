@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:ejemplos/main.dart';
-import 'package:ejemplos/features/auth/domain/auth_repository.dart';
-import 'package:ejemplos/features/auth/presentation/providers.dart';
-import 'package:ejemplos/features/settings/presentation/settings_page.dart';
+import 'package:llankay/main.dart';
+import 'package:llankay/features/auth/domain/auth_repository.dart';
+import 'package:llankay/features/auth/presentation/providers.dart';
+import 'package:llankay/features/settings/presentation/settings_page.dart';
 
 void main() {
   test('HU01 validaciones y protección de rutas', () {
@@ -52,14 +52,14 @@ void main() {
     expect(find.text('Estudiante'), findsOneWidget);
     expect(find.text('Empresa'), findsOneWidget);
     expect(find.text('Administrador'), findsNothing);
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -500),
-    );
+    final submit = find.widgetWithText(FilledButton, 'Crear cuenta');
+    await tester.ensureVisible(submit);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Crear cuenta'));
+    await tester.tap(submit);
     await tester.pumpAndSettle();
     expect(find.text('Selecciona un rol'), findsOneWidget);
     expect(find.text('Correo no válido'), findsOneWidget);
+    // Fase 6: confirmación de contraseña obligatoria.
+    expect(find.text('Repite tu contraseña'), findsOneWidget);
   });
 }

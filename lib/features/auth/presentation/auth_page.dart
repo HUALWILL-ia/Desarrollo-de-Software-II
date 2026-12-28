@@ -1,5 +1,6 @@
 import '../../../core/config/backend.dart';
 import '../../../core/widgets/app_text.dart';
+import '../../../core/widgets/llankay_logo.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -20,14 +21,16 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   final form = GlobalKey<FormState>();
   final email = TextEditingController(),
       password = TextEditingController(),
+      confirm = TextEditingController(),
       name = TextEditingController();
   UserRole? role;
-  bool busy = false;
+  bool busy = false, showPassword = false, showConfirm = false;
   String? error;
   @override
   void dispose() {
     email.dispose();
     password.dispose();
+    confirm.dispose();
     name.dispose();
     super.dispose();
   }
@@ -62,16 +65,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
         await auth.signIn(email.text, password.text);
       }
     } on FirebaseAuthException catch (e) {
-      if (mounted) {
-        setState(
-          () => error = switch (e.code) {
-            'email-already-in-use' => 'Este correo ya tiene una cuenta',
-            'network-request-failed' => 'Necesitas conexión para esta acción',
-            'too-many-requests' => 'Demasiados intentos. Intenta más tarde.',
-            _ => 'No se pudo completar la operación. Comprueba tus datos.',
-          },
-        );
-      }
+      if (mounted) setState(() => error = AuthValidation.authError(e.code));
     } catch (_) {
       if (mounted) {
         setState(
@@ -100,7 +94,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                 children: [
                   const Row(
                     children: [
-                      CircleAvatar(child: AppText('LL')),
+                      LlankayLogo(size: 52),
                       SizedBox(width: 12),
                       Text(
                         'Llank’ay',
@@ -190,13 +184,26 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                   const SizedBox(height: 20),
                   TextFormField(
                     controller: password,
-                    obscureText: true,
+                    obscureText: !showPassword,
+                    textInputAction: widget.register
+                        ? TextInputAction.next
+                        : TextInputAction.done,
+                    onChanged: widget.register ? (_) => setState(() {}) : null,
                     decoration: InputDecoration(
                       labelText: 'Contraseña',
                       prefixIcon: const Icon(Icons.lock_outline),
-                      helperText: widget.register
-                          ? '8 caracteres, una mayúscula y un número'
-                          : null,
+                      suffixIcon: IconButton(
+                        tooltip: showPassword
+                            ? 'Ocultar contraseña'
+                            : 'Mostrar contraseña',
+                        onPressed: () =>
+                            setState(() => showPassword = !showPassword),
+                        icon: Icon(
+                          showPassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                      ),
                     ),
                     validator: widget.register
                         ? AuthValidation.password
@@ -204,6 +211,56 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                               ? 'Ingresa tu contraseña'
                               : null,
                   ),
+                  if (widget.register) ...[
+                    const SizedBox(height: 8),
+                    // Requisitos en vivo: se marcan mientras se escribe.
+                    for (final (label, ok)
+                        in AuthValidation.passwordChecks(password.text))
+                      Padding(
+                        padding: const EdgeInsets.only(left: 12, top: 2),
+                        child: Row(
+                          children: [
+                            Icon(
+                              ok
+                                  ? Icons.check_circle
+                                  : Icons.radio_button_unchecked,
+                              size: 16,
+                              color: ok
+                                  ? Colors.green.shade700
+                                  : Theme.of(context).colorScheme.outline,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              label,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: confirm,
+                      obscureText: !showConfirm,
+                      decoration: InputDecoration(
+                        labelText: 'Confirmar contraseña',
+                        prefixIcon: const Icon(Icons.lock_reset_outlined),
+                        suffixIcon: IconButton(
+                          tooltip: showConfirm
+                              ? 'Ocultar contraseña'
+                              : 'Mostrar contraseña',
+                          onPressed: () =>
+                              setState(() => showConfirm = !showConfirm),
+                          icon: Icon(
+                            showConfirm
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                          ),
+                        ),
+                      ),
+                      validator: (v) =>
+                          AuthValidation.confirmation(v, password.text),
+                    ),
+                  ],
                   if (!widget.register)
                     Align(
                       alignment: Alignment.centerRight,

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:ejemplos/core/widgets/profile_avatar.dart';
-import 'package:ejemplos/features/portfolio/domain/photo.dart';
+import 'package:llankay/core/widgets/profile_avatar.dart';
+import 'package:llankay/features/portfolio/domain/photo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;

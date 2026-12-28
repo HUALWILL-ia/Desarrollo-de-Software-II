@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:ejemplos/core/network/development_trust.dart';
+import 'package:llankay/core/network/development_trust.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:ejemplos/features/internships/data/location_service.dart';
-import 'package:ejemplos/features/internships/data/place_search_service.dart';
+import 'package:llankay/features/internships/data/location_service.dart';
+import 'package:llankay/features/internships/data/place_search_service.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

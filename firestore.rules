@@ -66,6 +66,18 @@ service cloud.firestore {
    allow delete: if admin() || (verified() && (resource.data.authorId==request.auth.uid || resource.data.projectOwnerId==request.auth.uid));
   }
   match /admin_logs/{id} {allow read: if admin();allow create: if admin() && request.resource.data.adminId==request.auth.uid && request.resource.data.reason is string && request.resource.data.reason.size()>0;allow update,delete: if false;}
-  match /notifications/{id} {allow read: if signed() && resource.data.ownerId==request.auth.uid;allow write: if false;}
+  // Fase 5: avisos dentro de la app sin Cloud Functions. Los crea el cliente
+  // que provoca el evento, en la MISMA escritura (batch o transacción), y
+  // getAfter() comprueba que el evento existe y es suyo: no se pueden fabricar.
+  function noticeBase(d){return d.keys().hasOnly(['ownerId','type','senderId','senderName','targetId','refId','read','createdAt']) && d.senderId==request.auth.uid && d.ownerId is string && d.ownerId!=request.auth.uid && d.senderName is string && d.senderName.size()>0 && d.senderName.size()<=100 && d.read==false && d.createdAt is int;}
+  function commentNotice(id,d){let c=getAfter(/databases/$(database)/documents/comments/$(d.refId)).data; return d.type=='comment' && id=='c_'+d.refId && c.authorId==request.auth.uid && c.projectOwnerId==d.ownerId && c.projectId==d.targetId;}
+  function favoriteNotice(id,d){let f=getAfter(/databases/$(database)/documents/favorites/$(d.refId)).data; return d.type=='favorite' && id=='f_'+d.refId && d.refId==request.auth.uid+'_'+d.ownerId && f.ownerId==request.auth.uid && f.get('deleted',false)==false && d.targetId==d.ownerId;}
+  match /notifications/{id} {
+   // resource==null: el emisor comprueba si ya avisó (evita duplicados).
+   allow read: if signed() && (resource == null || resource.data.ownerId==request.auth.uid || resource.data.senderId==request.auth.uid);
+   allow create: if verified() && noticeBase(request.resource.data) && (commentNotice(id,request.resource.data) || favoriteNotice(id,request.resource.data));
+   allow update: if signed() && resource.data.ownerId==request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) && request.resource.data.read==true;
+   allow delete: if signed() && resource.data.ownerId==request.auth.uid;
+  }
  }
 }

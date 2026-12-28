@@ -1,5 +1,17 @@
 # Changelog
 
+## Diseño y cierre
+- Registro con confirmación de contraseña, mostrar/ocultar y requisitos en vivo; errores de Firebase Auth en español.
+- Logo oficial del proyecto (emblema «LL» con birrete) **vectorizado**: `assets/logo/*.svg`, ícono adaptable de Android en VectorDrawable (con capa monocroma para íconos temáticos), íconos web y logo del login dibujado como vector (`LlankayLogo`).
+- Fechas legibles («27 dic 2026, 18:23») y contador «Comentarios (n)» por proyecto.
+- La sincronización espera a que el correo esté verificado.
+- Retirado el prototipo SQLite de la Sesión 7; el paquete Dart pasa de `ejemplos` a `llankay`.
+
+## Avisos dentro de la app
+- Colección `notifications` escrita por el cliente junto con el evento (batch/transacción) y validada con `getAfter()`.
+- Campana con contador, pantalla «Avisos», marcar leídos y borrar deslizando.
+- Índice `notifications (ownerId, createdAt desc)`.
+
 ## Comentarios en proyectos
 - Colección `comments` con lectura en tiempo real (50 más recientes) e índice compuesto.
 - Hoja «Comentarios» en cada proyecto: publicar, editar, eliminar e insignias de rol y de autor.

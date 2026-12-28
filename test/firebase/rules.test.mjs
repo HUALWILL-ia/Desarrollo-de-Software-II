@@ -7,6 +7,7 @@ function token(uid,role,verified=true){const enc=o=>Buffer.from(JSON.stringify(o
 function value(v){if(v===null)return {nullValue:null};if(Array.isArray(v))return {arrayValue:{values:v.map(value)}};if(typeof v==='boolean')return {booleanValue:v};if(typeof v==='number')return {integerValue:String(v)};if(typeof v==='object')return {mapValue:{fields:fields(v)}};return {stringValue:v};}
 function fields(data){return Object.fromEntries(Object.entries(data).map(([k,v])=>[k,value(v)]));}
 async function request(path,uid,data,role,verified=true){const response=await fetch(`${root}/${path}`,{method:data?'PATCH':'GET',headers:{Authorization:`Bearer ${token(uid,role,verified)}`,'Content-Type':'application/json'},...(data?{body:JSON.stringify({fields:fields(data)})}:{})});const body=await response.text();return {status:response.status,body};}
+async function commit(uid,role,writes){const base='projects/demo-llankay/databases/(default)/documents';const response=await fetch(`${root}:commit`,{method:'POST',headers:{Authorization:`Bearer ${token(uid,role)}`,'Content-Type':'application/json'},body:JSON.stringify({writes:writes.map(([path,data])=>({update:{name:`${base}/${path}`,fields:fields(data)}}))})});return {status:response.status,body:await response.text()};}
 const profile={name:'Synthetic Student',title:'Developer',summary:'Synthetic test data',level:'Pregrado',technologies:['Flutter'],github:'',shareEmail:false,sharePhone:false,email:'',phone:'',available:true,photo:'',status:'active',updatedAt:1};
 test('Firebase rules: roles, ownership, privacy, project limits, favorites and audited moderation',async()=>{
  const rules=await readFile(new URL('../../firestore.rules',import.meta.url),'utf8');
@@ -45,6 +46,20 @@ test('Firebase rules: roles, ownership, privacy, project limits, favorites and a
  await check('comments/c1','company',{...comment,text:'Muy buen proyecto',updatedAt:6},200);
  await check('comments/c1','student',{...comment,text:'Editado por otro',updatedAt:7},403);
  await check('comments/c1','student',null,200);
+ // Fase 5: aviso creado en el mismo batch que el comentario.
+ const notice={ownerId:'student',type:'comment',senderId:'company',senderName:'Synthetic company',targetId:'student_19',refId:'c9',read:false,createdAt:9};
+ let r=await commit('company','company',[['comments/c9',{...comment,createdAt:9,updatedAt:9}],['notifications/c_c9',notice]]);
+ assert.equal(r.status,200,r.body);
+ r=await commit('company','company',[['notifications/c_c1',{...notice,refId:'c1',senderName:'Fake'}]]);
+ assert.equal(r.status,200,'c1 existe y es de company: permitido sin batch');
+ r=await commit('company','company',[['notifications/c_cX',{...notice,refId:'cX'}]]);
+ assert.equal(r.status,403,'aviso de un comentario inexistente');
+ r=await commit('company','company',[['comments/c8',{...comment,createdAt:8,updatedAt:8}],['notifications/c_c8',{...notice,refId:'c8',ownerId:'evil'}]]);
+ assert.equal(r.status,403,'aviso dirigido a quien no es dueño');
+ await check('notifications/c_c9','student',null,200);
+ await check('notifications/c_c9','evil',null,403);
+ await check('notifications/c_c9','student',{...notice,read:true},200);
+ await check('notifications/c_c9','student',{...notice,read:true,senderName:'Cambiado'},403);
  await check('favorites/company_student','company',{ownerId:'company',profileId:'student',savedAt:1,updatedAt:1},200);
  await check('favorites/student_student','student',{ownerId:'student',profileId:'student',savedAt:1,updatedAt:1},403);
  await check('reports/r1','company',{reporterId:'company',targetId:'student',reason:'Synthetic reason',resolved:false,updatedAt:1},200);
