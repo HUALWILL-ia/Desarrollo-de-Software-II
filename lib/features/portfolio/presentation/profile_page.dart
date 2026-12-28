@@ -15,6 +15,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/widgets/app_shell.dart';
+import '../../comments/presentation/comments_sheet.dart';
 import '../../auth/domain/auth_repository.dart';
 import '../../auth/presentation/providers.dart';
 import '../domain/portfolio.dart';
@@ -397,6 +398,21 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         children: List<String>.from(
                           project['technologies'] ?? [],
                         ).map((s) => Chip(label: Text(s))).toList(),
+                      ),
+                      // Fase 4: comentarios de estudiantes y empresas.
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: () => showComments(
+                            context,
+                            projectId: project['id'] as String,
+                            projectOwnerId:
+                                project['ownerId'] as String? ?? uid,
+                            projectTitle: project['title'] as String? ?? '',
+                          ),
+                          icon: const Icon(Icons.forum_outlined),
+                          label: const Text('Comentarios'),
+                        ),
                       ),
                       for (final field in ['url', 'article'])
                         if ((project[field] as String? ?? '').isNotEmpty)

@@ -1,5 +1,10 @@
 # Changelog
 
+## Comentarios en proyectos
+- Colección `comments` con lectura en tiempo real (50 más recientes) e índice compuesto.
+- Hoja «Comentarios» en cada proyecto: publicar, editar, eliminar e insignias de rol y de autor.
+- Reglas: autor y rol verificados, proyecto activo, dueño real, 500 caracteres; edición solo del texto; borrado por autor, dueño o admin.
+
 ## Foto de perfil sin Storage
 - Cloud Storage exige el plan Blaze: el avatar (256 × 256, JPEG de 40 KB o menos) se guarda como data URI en `profiles/{uid}.photo`.
 - `photoValid()` en las reglas limita el campo a 60 000 caracteres y al formato `data:image/jpeg;base64`.

@@ -57,6 +57,14 @@ service cloud.firestore {
    allow create: if verified() && request.resource.data.keys().hasOnly(['reporterId','targetId','reason','resolved','updatedAt']) && request.resource.data.reporterId==request.auth.uid && request.resource.data.reason is string && request.resource.data.reason.size()>0 && request.resource.data.reason.size()<=300 && request.resource.data.resolved==false;
    allow update: if audited('reports',id) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved','moderationReason','latestLogId','updatedAt']) && request.resource.data.resolved==true;
   }
+  // Fase 4: comentarios sobre proyectos publicados.
+  function commentText(t){return t is string && t.trim().size()>0 && t.size()<=500;}
+  match /comments/{id} {
+   allow read: if admin() || (verified() && (resource.data.status=='active' || resource.data.authorId==request.auth.uid || resource.data.projectOwnerId==request.auth.uid));
+   allow create: if verified() && request.resource.data.keys().hasOnly(['projectId','projectOwnerId','authorId','authorName','authorRole','text','status','createdAt','updatedAt']) && request.resource.data.authorId==request.auth.uid && request.resource.data.authorRole in ['student','company'] && role(request.resource.data.authorRole) && request.resource.data.authorName is string && request.resource.data.authorName.size()>0 && request.resource.data.authorName.size()<=100 && commentText(request.resource.data.text) && request.resource.data.status=='active' && request.resource.data.createdAt is int && request.resource.data.updatedAt==request.resource.data.createdAt && get(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.ownerId==request.resource.data.projectOwnerId && get(/databases/$(database)/documents/projects/$(request.resource.data.projectId)).data.status=='active';
+   allow update: if (verified() && resource.data.authorId==request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','updatedAt']) && commentText(request.resource.data.text) && request.resource.data.updatedAt is int && request.resource.data.updatedAt>=resource.data.createdAt) || (audited('comments',id) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','moderationReason','latestLogId','updatedAt']) && request.resource.data.status in ['active','hidden']);
+   allow delete: if admin() || (verified() && (resource.data.authorId==request.auth.uid || resource.data.projectOwnerId==request.auth.uid));
+  }
   match /admin_logs/{id} {allow read: if admin();allow create: if admin() && request.resource.data.adminId==request.auth.uid && request.resource.data.reason is string && request.resource.data.reason.size()>0;allow update,delete: if false;}
   match /notifications/{id} {allow read: if signed() && resource.data.ownerId==request.auth.uid;allow write: if false;}
  }
