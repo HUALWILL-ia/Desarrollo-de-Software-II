@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:ejemplos/main.dart';
-import 'package:ejemplos/core/router/app_router.dart';
-import 'package:ejemplos/core/data/app_store.dart';
-import 'package:ejemplos/features/auth/domain/auth_repository.dart';
-import 'package:ejemplos/features/auth/presentation/providers.dart';
-import 'package:ejemplos/features/settings/presentation/settings_page.dart';
-import 'package:ejemplos/features/portfolio/presentation/providers.dart';
-import 'package:ejemplos/features/internships/domain/internship.dart';
-import 'package:ejemplos/features/internships/data/internship_repository.dart';
+import 'package:llankay/main.dart';
+import 'package:llankay/core/router/app_router.dart';
+import 'package:llankay/core/data/app_store.dart';
+import 'package:llankay/features/auth/domain/auth_repository.dart';
+import 'package:llankay/features/auth/presentation/providers.dart';
+import 'package:llankay/features/settings/presentation/settings_page.dart';
+import 'package:llankay/features/portfolio/presentation/providers.dart';
+import 'package:llankay/features/internships/domain/internship.dart';
+import 'package:llankay/features/internships/data/internship_repository.dart';
 
 import 'flows_test.dart' show MemoryBox;
 

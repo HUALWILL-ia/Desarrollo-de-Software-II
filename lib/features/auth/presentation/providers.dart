@@ -28,9 +28,10 @@ String? redirectFor(Session? session, String path) {
         : homeFor(session.role);
   }
   final home = homeFor(session.role);
-  if (public) {
-    return session.role == UserRole.student ? '/student/profile/edit' : home;
-  }
+  // Al iniciar sesión se entra al inicio del rol (el estudiante, a su
+  // portafolio). El editor solo se abre al salir de /verify, es decir, justo
+  // después de crear la cuenta, cuando aún no hay portafolio.
+  if (public) return home;
   if ((path.startsWith('/company') && session.role != UserRole.company) ||
       (path.startsWith('/student') && session.role != UserRole.student) ||
       (path.startsWith('/admin') && session.role != UserRole.admin) ||

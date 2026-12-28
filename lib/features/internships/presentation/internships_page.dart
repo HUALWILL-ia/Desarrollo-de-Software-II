@@ -1,3 +1,4 @@
+import '../../../core/utils/dates.dart';
 import '../../../core/widgets/section_banner.dart';
 import '../domain/offer_search.dart';
 import 'location_help.dart';
@@ -346,7 +347,7 @@ class _InternshipsPageState extends ConsumerState<InternshipsPage> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(
-                        'Sin conexión · hasta 100 ofertas guardadas${result.savedAt == null ? '' : ' · ${DateTime.fromMillisecondsSinceEpoch(result.savedAt!)}'}. Actualiza antes de contactar.',
+                        'Sin conexión · hasta 100 ofertas guardadas${result.savedAt == null ? '' : ' · ${dateTime(result.savedAt!)}'}. Actualiza antes de contactar.',
                       ),
                     ),
                   if (!employer && origin == null)

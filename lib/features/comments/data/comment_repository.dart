@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../notifications/domain/app_notice.dart';
 import '../domain/comment.dart';
 
 /// Acceso a los comentarios. La interfaz permite probar la pantalla sin
@@ -19,6 +20,9 @@ abstract interface class CommentSource {
 
   Future<void> edit(String id, String text);
   Future<void> delete(String id);
+
+  /// Número de comentarios activos (consulta de agregación: 1 lectura).
+  Future<int> count(String projectId);
 }
 
 /// Los comentarios necesitan conexión: no pasan por la cola offline, porque
@@ -54,17 +58,33 @@ class FirestoreComments implements CommentSource {
     required String text,
   }) {
     final now = DateTime.now().millisecondsSinceEpoch;
-    return _col.add({
-      'projectId': projectId,
-      'projectOwnerId': projectOwnerId,
-      'authorId': authorId,
-      'authorName': authorName,
-      'authorRole': authorRole,
-      'text': text.trim(),
-      'status': 'active',
-      'createdAt': now,
-      'updatedAt': now,
-    }).timeout(timeout);
+    final ref = _col.doc();
+    // Comentario y aviso al dueño en un solo batch: las reglas del aviso
+    // comprueban con getAfter() que este comentario existe y es del autor.
+    final batch = db.batch()
+      ..set(ref, {
+        'projectId': projectId,
+        'projectOwnerId': projectOwnerId,
+        'authorId': authorId,
+        'authorName': authorName,
+        'authorRole': authorRole,
+        'text': text.trim(),
+        'status': 'active',
+        'createdAt': now,
+        'updatedAt': now,
+      });
+    final notice = commentNoticeData(
+      commentId: ref.id,
+      projectId: projectId,
+      projectOwnerId: projectOwnerId,
+      authorId: authorId,
+      authorName: authorName,
+      createdAt: now,
+    );
+    if (notice != null) {
+      batch.set(db.collection('notifications').doc('c_${ref.id}'), notice);
+    }
+    return batch.commit().timeout(timeout);
   }
 
   @override
@@ -75,4 +95,15 @@ class FirestoreComments implements CommentSource {
 
   @override
   Future<void> delete(String id) => _col.doc(id).delete().timeout(timeout);
+
+  @override
+  Future<int> count(String projectId) async {
+    final result = await _col
+        .where('projectId', isEqualTo: projectId)
+        .where('status', isEqualTo: 'active')
+        .count()
+        .get()
+        .timeout(timeout);
+    return result.count ?? 0;
+  }
 }

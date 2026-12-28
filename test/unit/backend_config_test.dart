@@ -1,4 +1,4 @@
-import 'package:ejemplos/core/config/backend.dart';
+import 'package:llankay/core/config/backend.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

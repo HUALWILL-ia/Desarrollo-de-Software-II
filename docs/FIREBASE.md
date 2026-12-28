@@ -93,7 +93,7 @@ dirección de correo electrónico (nombre del remitente «Llank'ay»).
 
 El rol `admin` no se elige en el registro: es un *custom claim* firmado por
 Firebase, y solo lo puede asignar el Admin SDK con una cuenta de servicio. El
-procedimiento está en la sección de administración del README.
+procedimiento está en la sección de administración del README. La cuenta de administrador debe crearse con `emailVerified: true`; si no, la app la enviará a la pantalla de verificación.
 
 ## Problemas frecuentes
 

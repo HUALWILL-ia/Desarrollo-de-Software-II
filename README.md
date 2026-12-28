@@ -58,7 +58,7 @@ Para el emulador Android usar `--dart-define=EMULATOR_HOST=10.0.2.2`. Para telé
 - `test/`: pruebas Flutter y de emuladores.
 - `docs/`: proyecto integrador, decisiones y evidencia.
 
-Los módulos locales anteriores permanecen en `lib/legacy_app.dart`, `lib/screens/`, `lib/data/` y `lib/services/`. No se importaron sus datos al sistema multiusuario: necesitan migración explícita con consentimiento. Se pueden ejecutar aparte con `flutter run -t lib/legacy_app.dart`; sus datos precargados son ejemplos, no usuarios reales.
+El prototipo local con SQLite de la Sesión 7 (`lib/legacy_app.dart`, `lib/screens/`, `lib/data/`…) se retiró en la fase 6: la app multiusuario con Firebase lo reemplaza por completo y su historial sigue en Git.
 
 ## Offline y privacidad
 Hive conserva caché pública, favoritos y operaciones pendientes por UID; las lecturas locales nunca mezclan contactos privados entre cuentas. Las escrituras pendientes se procesan en orden con transacciones por versión. El dispositivo debe protegerse con su bloqueo del sistema: Hive no está cifrado. La cola conserva operaciones rechazadas, muestra error y permite reintentar; no afirma que se guardaron remotamente. Los contactos sin autorización no se publican en el perfil; solo el propietario puede leer el documento privado.
@@ -92,6 +92,9 @@ Se crean únicamente en localhost: `student@example.invalid`, `company@example.i
 
 ## Comentarios en proyectos
 Cada proyecto tiene un botón **Comentarios** que abre la conversación en tiempo real. Comentan estudiantes y empresas con el correo verificado, hasta 500 caracteres. El autor edita o borra su comentario, el dueño del proyecto puede borrar cualquiera de su proyecto y el administrador puede ocultarlos con motivo auditado. Las reglas (`match /comments`) comprueban el autor, su rol en `users`, que el proyecto exista y esté activo, y que `projectOwnerId` sea el dueño real. Requiere conexión: los comentarios no pasan por la cola offline.
+
+## Avisos dentro de la app (sin Cloud Functions)
+La campana de la barra superior muestra cuántos avisos hay sin leer y abre la lista: «Empresa X comentó tu proyecto» y «Empresa X guardó tu perfil en favoritos». Se marcan como leídos al abrirlos (o todos a la vez) y se borran deslizando. Como el plan Spark no permite Functions, el aviso lo crea quien provoca el evento, en la misma escritura: el comentario va en un batch y el favorito en la transacción de sincronización. Las reglas usan `getAfter()` para comprobar que el evento existe y es de quien firma el aviso, con id determinista (`c_<comentario>`, `f_<empresa>_<perfil>`) para que no haya duplicados. El dueño solo puede cambiar `read` o borrar. `functions/index.js` queda como alternativa con push FCM si el proyecto pasa a Blaze.
 
 ## Prácticas cercanas (HU11)
 Las empresas guardan su sede y publican ofertas presenciales, híbridas o remotas. Los estudiantes eligen una zona o solicitan ubicación del dispositivo para consultar ofertas por distancia. Su origen no se publica. [Uso, privacidad y pruebas](docs/HU11-practicas-cercanas.md). El script de emuladores incluye una sede/oferta sintética identificada como DEMO.

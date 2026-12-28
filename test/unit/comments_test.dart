@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:ejemplos/features/auth/domain/auth_repository.dart';
-import 'package:ejemplos/features/auth/presentation/providers.dart';
-import 'package:ejemplos/features/comments/data/comment_repository.dart';
-import 'package:ejemplos/features/comments/domain/comment.dart';
-import 'package:ejemplos/features/comments/presentation/comments_sheet.dart';
-import 'package:ejemplos/features/comments/presentation/providers.dart';
+import 'package:llankay/features/auth/domain/auth_repository.dart';
+import 'package:llankay/features/auth/presentation/providers.dart';
+import 'package:llankay/features/comments/data/comment_repository.dart';
+import 'package:llankay/features/comments/domain/comment.dart';
+import 'package:llankay/features/comments/presentation/comments_sheet.dart';
+import 'package:llankay/features/comments/presentation/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,6 +53,8 @@ class _FakeComments implements CommentSource {
     _emit();
   }
 
+  @override
+  Future<int> count(String projectId) async => _items.length;
   @override
   Future<void> edit(String id, String text) async {}
   @override

@@ -1,3 +1,5 @@
+import '../../../core/utils/dates.dart';
+
 /// Comentario sobre un proyecto publicado (colección `comments`).
 ///
 /// Lo escriben estudiantes y empresas con el correo verificado. Se guardan el
@@ -63,9 +65,5 @@ String commentDate(int millis, {DateTime? now}) {
   if (diff.inHours < 1) return 'hace ${diff.inMinutes} min';
   if (diff.inDays < 1) return 'hace ${diff.inHours} h';
   if (diff.inDays == 1) return 'ayer';
-  const months = [
-    'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-    'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
-  ];
-  return '${date.day} ${months[date.month - 1]} ${date.year}';
+  return shortDate(date);
 }
