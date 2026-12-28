@@ -36,6 +36,15 @@ test('Firebase rules: roles, ownership, privacy, project limits, favorites and a
  await check('projects/student_20','student',project,403);
  await check('projects/student_0','company',{...project,ownerId:'company'},403);
  await check('projects/student_0','student',{...project,title:'x'.repeat(81)},403);
+ const comment={projectId:'student_19',projectOwnerId:'student',authorId:'company',authorName:'Synthetic company',authorRole:'company',text:'Buen proyecto',status:'active',createdAt:5,updatedAt:5};
+ await check('comments/c1','company',comment,200);
+ await check('comments/c2','company',{...comment,projectOwnerId:'evil'},403);
+ await check('comments/c3','company',{...comment,authorRole:'student'},403);
+ await check('comments/c4','company',{...comment,text:'x'.repeat(501)},403);
+ await check('comments/c5','pending',{...comment,authorId:'pending',authorRole:'student'},403,undefined,false);
+ await check('comments/c1','company',{...comment,text:'Muy buen proyecto',updatedAt:6},200);
+ await check('comments/c1','student',{...comment,text:'Editado por otro',updatedAt:7},403);
+ await check('comments/c1','student',null,200);
  await check('favorites/company_student','company',{ownerId:'company',profileId:'student',savedAt:1,updatedAt:1},200);
  await check('favorites/student_student','student',{ownerId:'student',profileId:'student',savedAt:1,updatedAt:1},403);
  await check('reports/r1','company',{reporterId:'company',targetId:'student',reason:'Synthetic reason',resolved:false,updatedAt:1},200);
