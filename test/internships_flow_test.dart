@@ -11,6 +11,7 @@ import 'package:llankay/features/settings/presentation/settings_page.dart';
 import 'package:llankay/features/portfolio/presentation/providers.dart';
 import 'package:llankay/features/internships/domain/internship.dart';
 import 'package:llankay/features/internships/data/internship_repository.dart';
+import 'package:llankay/features/internships/presentation/nearby_map.dart';
 
 import 'flows_test.dart' show MemoryBox;
 
@@ -135,6 +136,11 @@ void main() {
         'Oferta cercana',
         const Place(-13.5301, -71.96, 'Sede cercana'),
       ),
+      offer(
+        'mid',
+        'Oferta a 20 km',
+        const Place(-13.71, -71.96, 'Sede intermedia'),
+      ),
       offer('far', 'Oferta lejana', const Place(-12, -77, 'Sede lejana')),
     ];
     final container = ProviderContainer(
@@ -145,6 +151,7 @@ void main() {
         sessionProvider.overrideWith(
           (ref) => Stream.value(const Session('student', UserRole.student)),
         ),
+        mapTilesEnabledProvider.overrideWithValue(false),
       ],
     );
     await tester.pumpWidget(
@@ -159,6 +166,31 @@ void main() {
     expect(find.text('Oferta cercana'), findsOneWidget);
     expect(find.text('Oferta lejana'), findsNothing);
     expect(find.textContaining('Aprox.'), findsOneWidget);
+
+    const near = ValueKey('map-pin-near'), mid = ValueKey('map-pin-mid');
+    const far = ValueKey('map-pin-far');
+    expect(find.byKey(near), findsOneWidget);
+    expect(find.byKey(mid), findsNothing);
+    expect(find.byKey(far), findsNothing);
+    expect(find.text('1 práctica a menos de 10 km de tu zona'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(near));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(near));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('en línea recta\nSede cercana'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('10 km'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('10 km'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('25 km').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(near), findsOneWidget);
+    expect(find.byKey(mid), findsOneWidget);
+    expect(find.byKey(far), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     container.dispose();

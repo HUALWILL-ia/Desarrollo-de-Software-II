@@ -90,6 +90,12 @@ npm --prefix functions run seed:emulator
 ```
 Se crean únicamente en localhost: `student@example.invalid`, `company@example.invalid` y `admin@example.invalid`, contraseña sintética común `Synthetic123`. El script no admite proyectos de producción. Sus datos están identificados como DEMO/sintéticos; el administrador recibe su claim desde Admin SDK del emulador.
 
+## APK para el celular
+APK de release firmado con un keystore propio (fuera de Git) y con la configuración de Firebase incluida al compilar. Pasos, verificación de la firma e instalación: [docs/RELEASE.md](docs/RELEASE.md).
+```powershell
+flutter build apk --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=firebase.local.json
+```
+
 ## Comentarios en proyectos
 Cada proyecto tiene un botón **Comentarios** que abre la conversación en tiempo real. Comentan estudiantes y empresas con el correo verificado, hasta 500 caracteres. El autor edita o borra su comentario, el dueño del proyecto puede borrar cualquiera de su proyecto y el administrador puede ocultarlos con motivo auditado. Las reglas (`match /comments`) comprueban el autor, su rol en `users`, que el proyecto exista y esté activo, y que `projectOwnerId` sea el dueño real. Requiere conexión: los comentarios no pasan por la cola offline.
 

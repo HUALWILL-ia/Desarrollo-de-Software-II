@@ -133,6 +133,20 @@ class NearbyInternship {
   final double? km;
 }
 
+/// Agrupa por dirección las prácticas que se pueden dibujar en el mapa: las que
+/// tienen distancia. Las remotas se omiten. Cada grupo es un marcador.
+List<List<NearbyInternship>> groupByPlace(Iterable<NearbyInternship> matches) {
+  final groups = <String, List<NearbyInternship>>{};
+  for (final match in matches) {
+    final place = match.offer.place;
+    if (match.km == null || place == null) continue;
+    final key =
+        '${place.latitude.toStringAsFixed(5)},${place.longitude.toStringAsFixed(5)}';
+    groups.putIfAbsent(key, () => []).add(match);
+  }
+  return groups.values.toList();
+}
+
 List<NearbyInternship> nearbyInternships(
   Iterable<Internship> offers,
   Place? origin,

@@ -65,6 +65,27 @@ void main() {
       isNotNull,
     );
   });
+  test('HU11 el mapa agrupa por dirección y omite las remotas', () {
+    const zone = Place(-13.53, -71.96, 'Zona');
+    const site = Place(-13.531, -71.96, 'Sede A');
+    final groups = groupByPlace(
+      nearbyInternships(
+        [
+          offer('a1', place: site),
+          offer('a2', place: site, mode: 'Híbrida'),
+          offer('b', place: const Place(-13.54, -71.96, 'Sede B')),
+          offer('lejos', place: const Place(-12, -77, 'Lima')),
+          offer('remota', place: site, mode: 'Remota'),
+        ],
+        zone,
+        10,
+      ),
+    );
+    expect(groups.map((g) => g.map((m) => m.offer.id).toList()).toList(), [
+      ['a1', 'a2'],
+      ['b'],
+    ]);
+  });
   test('HU11 filtra radio, excluye cerradas y ordena remotas al final', () {
     final values = [
       offer('far', place: const Place(-12, -77, 'Lejos')),

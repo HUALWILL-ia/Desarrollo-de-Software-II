@@ -9,7 +9,8 @@ Rama individual: `feature/HU11-practicas-cercanas`, derivada de la integración 
 1. Empresa: abrir **Mis ofertas de prácticas** en la barra inferior → **Ubicación de mi empresa**. Introducir nombre y dirección; elegir un punto en el mapa o solicitar ubicación del dispositivo; guardar.
 2. Empresa: **Publicar prácticas**. La oferta empieza con la ubicación de la sede, que se puede cambiar. Completar título, descripción/requisitos/horario, modalidad y correo o enlace HTTPS. Se puede editar, cerrar y reabrir una oferta propia.
 3. Estudiante: abrir **Prácticas cercanas** → **Usar mi ubicación** (permiso solo bajo solicitud) o **Elegir zona en mapa** (sin permiso GPS). Elegir radio 5, 10, 25, 50 o 100 km. Las distancias son aproximadas en línea recta, no rutas de transporte.
-4. Las prácticas remotas se incluyen opcionalmente y se ordenan después de las cercanas; no se les atribuye una distancia. Contacto por correo/enlace de la empresa, sin proceso formal de postulación.
+4. El mapa **Prácticas cerca de mí** dibuja la zona elegida, el círculo del radio y un marcador por dirección, solo con las prácticas que están dentro del radio. Tocar un marcador muestra sus prácticas; si hay varias en la misma dirección, indica cuántas. Los filtros de texto y modalidad también se aplican al mapa.
+5. Las prácticas remotas se incluyen opcionalmente y se ordenan después de las cercanas; no se les atribuye una distancia. Contacto por correo/enlace de la empresa, sin proceso formal de postulación.
 
 ## Datos y privacidad
 - `companies/{uid}`: nombre, dirección, latitud/longitud y actualización. Solo su empresa propietaria puede escribir; lectura por propietario o administrador.
