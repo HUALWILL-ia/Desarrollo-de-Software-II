@@ -14,6 +14,7 @@ import '../../auth/presentation/providers.dart';
 import '../data/internship_repository.dart';
 import '../data/location_service.dart';
 import '../domain/internship.dart';
+import 'nearby_map.dart';
 import 'place_picker.dart';
 
 class InternshipsPage extends ConsumerStatefulWidget {
@@ -356,6 +357,12 @@ class _InternshipsPageState extends ConsumerState<InternshipsPage> {
                       child: Text(
                         'Elige tu zona para ver prácticas presenciales o híbridas cercanas. Las remotas no requieren ubicación.',
                       ),
+                    ),
+                  if (!employer && origin != null)
+                    NearbyMap(
+                      origin: origin!,
+                      radius: radius,
+                      matches: matches,
                     ),
                   if (matches.isEmpty)
                     Padding(
