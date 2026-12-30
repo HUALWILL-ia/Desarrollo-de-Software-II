@@ -1,0 +1,6 @@
+# Copia este archivo como android/key.properties (está en .gitignore) y
+# completa las contraseñas. Nunca subas key.properties ni el .jks a Git.
+storePassword=CAMBIAR
+keyPassword=CAMBIAR
+keyAlias=llankay
+storeFile=../keystore/llankay-release.jks

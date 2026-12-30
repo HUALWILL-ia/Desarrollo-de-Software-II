@@ -54,6 +54,7 @@ app.*.map.json
 *service-account*.json
 *.jks
 *.keystore
+android/keystore/
 android/key.properties
 
 # Configuración Firebase del proyecto real (se comparte por canal privado)
